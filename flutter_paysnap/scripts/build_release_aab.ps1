@@ -37,6 +37,7 @@ try {
 
   $dartDefines = @(
     "--dart-define=REVENUECAT_GOOGLE_KEY=$RevenueCatGoogleKey",
+    "--dart-define=ADMOB_APP_ID=$AdmobAppId",
     "--dart-define=ADMOB_BANNER_UNIT_ID=$AdmobBannerUnitId",
     "--dart-define=ADMOB_REWARDED_UNIT_ID=$AdmobRewardedUnitId",
     "--dart-define=ADMOB_INTERSTITIAL_UNIT_ID=$AdmobInterstitialUnitId",

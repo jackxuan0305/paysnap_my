@@ -1,4 +1,5 @@
 import java.io.FileInputStream
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -30,8 +31,21 @@ android {
     }
 
     val defaultTestAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+    val dartDefineAdmobAppId = (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.mapNotNull { entry ->
+            try {
+                String(Base64.getDecoder().decode(entry), Charsets.UTF_8)
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+        ?.firstOrNull { it.startsWith("ADMOB_APP_ID=") }
+        ?.substringAfter("ADMOB_APP_ID=")
+        ?.takeIf { it.isNotBlank() }
     val admobAppId = (
         (project.findProperty("admobAppId") as String?)?.takeIf { it.isNotBlank() }
+            ?: dartDefineAdmobAppId
             ?: System.getenv("ADMOB_APP_ID")?.takeIf { it.isNotBlank() }
             ?: defaultTestAdmobAppId
         ).trim()
