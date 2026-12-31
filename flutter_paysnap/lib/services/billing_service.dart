@@ -19,8 +19,19 @@ class BillingService extends ChangeNotifier {
   static const _isProKey = 'paysnap_is_pro_lifetime';
   bool _revenueCatReady = false;
   bool _isPro = false;
+  bool _disposed = false;
   String? _lifetimePriceLabel;
   Future<void>? _initFuture;
+
+  void _safeNotify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   bool get isPro => _isPro;
   bool get isRevenueCatConfigured => _revenueCatReady;
@@ -43,7 +54,7 @@ class BillingService extends ChangeNotifier {
 
     if (key.isEmpty) {
       _revenueCatReady = false;
-      notifyListeners();
+      _safeNotify();
       return;
     }
 
@@ -55,7 +66,7 @@ class BillingService extends ChangeNotifier {
     } catch (e) {
       debugPrint('[PaySnap][Billing] init failed: $e');
       _revenueCatReady = false;
-      notifyListeners();
+      _safeNotify();
     }
   }
 
@@ -83,7 +94,7 @@ class BillingService extends ChangeNotifier {
       final priceStr = pkg.storeProduct.priceString.trim();
       if (priceStr.isNotEmpty && priceStr != _lifetimePriceLabel) {
         _lifetimePriceLabel = priceStr;
-        notifyListeners();
+        _safeNotify();
         return true;
       }
       return priceStr.isNotEmpty;
@@ -108,7 +119,7 @@ class BillingService extends ChangeNotifier {
     _isPro = unlocked;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_isProKey, unlocked);
-    notifyListeners();
+    _safeNotify();
     return unlocked;
   }
 
@@ -164,7 +175,7 @@ class BillingService extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_isProKey, true);
     _isPro = true;
-    notifyListeners();
+    _safeNotify();
     return true;
   }
 
@@ -184,7 +195,7 @@ class BillingService extends ChangeNotifier {
     }
     final prefs = await SharedPreferences.getInstance();
     _isPro = prefs.getBool(_isProKey) ?? false;
-    notifyListeners();
+    _safeNotify();
     return _isPro;
   }
 }

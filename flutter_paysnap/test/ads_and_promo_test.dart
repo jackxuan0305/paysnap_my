@@ -209,6 +209,26 @@ void main() {
       expect(p.hasOneTimeExportPass, isFalse);
       p.dispose();
     });
+
+    test('loadAdFreePass never overwrites newer grantAdFreePass or notifies after dispose',
+        () async {
+      final baseTime = DateTime(2026, 12, 31, 12, 0, 0);
+      final p = AppProvider();
+      final loadFut = p.loadAdFreePass();
+      await p.grantAdFreePass(now: baseTime);
+      await loadFut;
+      expect(p.isAdFreePassActive(now: baseTime.add(const Duration(hours: 1))), isTrue);
+
+      final p2 = AppProvider();
+      final loadFut2 = p2.loadAdFreePass();
+      p2.dispose();
+      await loadFut2;
+
+      final b = BillingService();
+      final initFut = b.init();
+      b.dispose();
+      await initFut;
+    });
   });
 
   group('AppConfig defaults & cross-promotion hiding', () {

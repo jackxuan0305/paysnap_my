@@ -400,10 +400,13 @@ class _CompareTabState extends State<CompareTab> {
       if (boundary == null && mounted) {
         final captureKey = GlobalKey();
         final overlay = Overlay.of(context);
+        final captureWidth =
+            (MediaQuery.sizeOf(context).width - 32).clamp(280.0, 420.0);
         offscreenEntry = OverlayEntry(
           builder: (_) => Positioned(
             left: -10000,
             top: 0,
+            width: captureWidth,
             child: IgnorePointer(
               child: Material(
                 type: MaterialType.transparency,
@@ -549,6 +552,14 @@ class _CompareTabState extends State<CompareTab> {
           ),
         );
       }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('unlock_ad_failed'.tr()),
+          backgroundColor: AppColors.navy,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _claimingAdFree = false);
     }
@@ -557,11 +568,13 @@ class _CompareTabState extends State<CompareTab> {
   Future<void> _openStoreUrl(String rawUrl) async {
     final trimmed = rawUrl.trim();
     if (trimmed.isEmpty) return;
-    final uri = Uri.parse(trimmed);
     var launched = false;
     try {
-      launched = await canLaunchUrl(uri) &&
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final uri = Uri.tryParse(trimmed);
+      if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+        launched = await canLaunchUrl(uri) &&
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
     } catch (_) {
       launched = false;
     }

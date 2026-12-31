@@ -52,32 +52,40 @@ class InterstitialFrequencyCap {
     required bool isAdFreePassActive,
   }) async {
     if (isPro || isAdFreePassActive) return false;
-    final prefs = await SharedPreferences.getInstance();
-    final now = _clock();
-    final lastMs = prefs.getInt(_lastShownMsKey);
-    final lastShown =
-        lastMs != null ? DateTime.fromMillisecondsSinceEpoch(lastMs) : null;
-    final storedDay = prefs.getString(_dayKey);
-    final storedCount = prefs.getInt(_dayCountKey) ?? 0;
-    return isEligible(
-      isPro: isPro,
-      isAdFreePassActive: isAdFreePassActive,
-      now: now,
-      lastShownAt: lastShown,
-      storedDay: storedDay,
-      storedDayCount: storedCount,
-    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final now = _clock();
+      final lastMs = prefs.getInt(_lastShownMsKey);
+      final lastShown =
+          lastMs != null ? DateTime.fromMillisecondsSinceEpoch(lastMs) : null;
+      final storedDay = prefs.getString(_dayKey);
+      final storedCount = prefs.getInt(_dayCountKey) ?? 0;
+      return isEligible(
+        isPro: isPro,
+        isAdFreePassActive: isAdFreePassActive,
+        now: now,
+        lastShownAt: lastShown,
+        storedDay: storedDay,
+        storedDayCount: storedCount,
+      );
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> recordShown() async {
-    final prefs = await SharedPreferences.getInstance();
-    final now = _clock();
-    final today = _dayStamp(now);
-    final prevDay = prefs.getString(_dayKey);
-    final prevCount = (prevDay == today) ? (prefs.getInt(_dayCountKey) ?? 0) : 0;
-    await prefs.setInt(_lastShownMsKey, now.millisecondsSinceEpoch);
-    await prefs.setString(_dayKey, today);
-    await prefs.setInt(_dayCountKey, prevCount + 1);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final now = _clock();
+      final today = _dayStamp(now);
+      final prevDay = prefs.getString(_dayKey);
+      final prevCount = (prevDay == today) ? (prefs.getInt(_dayCountKey) ?? 0) : 0;
+      await prefs.setInt(_lastShownMsKey, now.millisecondsSinceEpoch);
+      await prefs.setString(_dayKey, today);
+      await prefs.setInt(_dayCountKey, prevCount + 1);
+    } catch (_) {
+      // Never crash post-export flow on preference write errors.
+    }
   }
 
   Future<int> getTodayCount() async {

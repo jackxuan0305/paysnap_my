@@ -103,7 +103,13 @@ class AppProvider extends ChangeNotifier {
   // Rewarded ad 24-hour ad-free pass (pauses banner & interstitials)
   static const String _adFreeUntilKey = 'paysnap_ad_free_until_ms';
   DateTime? _adFreeUntil;
+  int _adFreeMutationEpoch = 0;
+  bool _disposed = false;
   DateTime? get adFreeUntil => _adFreeUntil;
+
+  void _safeNotify() {
+    if (!_disposed) notifyListeners();
+  }
 
   bool isAdFreePassActive({DateTime? now}) {
     final until = _adFreeUntil;
@@ -119,11 +125,13 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<void> loadAdFreePass() async {
+    final epochBefore = _adFreeMutationEpoch;
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (_disposed || epochBefore != _adFreeMutationEpoch) return;
       final ms = prefs.getInt(_adFreeUntilKey);
       _adFreeUntil = ms != null ? DateTime.fromMillisecondsSinceEpoch(ms) : null;
-      notifyListeners();
+      _safeNotify();
     } catch (_) {
       // Keep in-memory state if preferences read fails.
     }
@@ -133,9 +141,10 @@ class AppProvider extends ChangeNotifier {
     Duration duration = AppConfig.adFreePassDuration,
     DateTime? now,
   }) async {
+    _adFreeMutationEpoch += 1;
     final expiry = (now ?? DateTime.now()).add(duration);
     _adFreeUntil = expiry;
-    notifyListeners();
+    _safeNotify();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_adFreeUntilKey, expiry.millisecondsSinceEpoch);
@@ -188,7 +197,7 @@ class AppProvider extends ChangeNotifier {
     if (_draftMutationEpoch != 0) return;
     final epochBefore = _draftMutationEpoch;
     final data = await _draftStorage.load();
-    if (data == null || epochBefore != _draftMutationEpoch) return;
+    if (_disposed || data == null || epochBefore != _draftMutationEpoch) return;
     try {
       final tab = data['currentTab'];
       if (tab is num && tab.toDouble().isFinite) {
@@ -234,7 +243,7 @@ class AppProvider extends ChangeNotifier {
       _salarySyncRevision += 1;
       _dsrSyncRevision += 1;
       _loanSyncRevision += 1;
-      notifyListeners();
+      _safeNotify();
     } catch (e) {
       debugPrint('[PaySnap][Draft] load parse failed: $e');
     }
@@ -242,6 +251,7 @@ class AppProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _draftSaveTimer?.cancel();
     super.dispose();
   }
@@ -249,9 +259,9 @@ class AppProvider extends ChangeNotifier {
   Future<void> loadSavedScenarios() async {
     final epochBefore = _scenariosMutationEpoch;
     final loaded = await _storage.loadAll();
-    if (epochBefore != _scenariosMutationEpoch) return;
+    if (_disposed || epochBefore != _scenariosMutationEpoch) return;
     _scenarios = loaded;
-    notifyListeners();
+    _safeNotify();
   }
 
   void setTab(int index) {
@@ -459,7 +469,7 @@ class AppProvider extends ChangeNotifier {
         _scenarios = restoredScenarios;
         await _enqueueSave();
       }
-      notifyListeners();
+      _safeNotify();
       return true;
     } catch (_) {
       return false;
