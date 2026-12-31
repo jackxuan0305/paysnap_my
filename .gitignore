@@ -1,0 +1,36 @@
+# Secrets & signing credentials
+.env
+*.env
+!.env.example
+**/key.properties
+*.jks
+*.keystore
+**/google-services.json
+**/GoogleService-Info.plist
+
+# Flutter & Android build artifacts
+flutter_paysnap/.dart_tool/
+flutter_paysnap/.flutter-plugins
+flutter_paysnap/.flutter-plugins-dependencies
+flutter_paysnap/.packages
+flutter_paysnap/build/
+flutter_paysnap/android/.gradle/
+flutter_paysnap/android/.kotlin/
+flutter_paysnap/android/local.properties
+flutter_paysnap/android/captures/
+flutter_paysnap/android/app/debug/
+flutter_paysnap/android/app/profile/
+flutter_paysnap/android/app/release/
+
+# iOS generated files
+flutter_paysnap/ios/Pods/
+flutter_paysnap/ios/.symlinks/
+flutter_paysnap/ios/Flutter/Generated.xcconfig
+flutter_paysnap/ios/Flutter/flutter_export_environment.sh
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
