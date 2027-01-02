@@ -18,10 +18,10 @@ GajiMate is a 100% offline, zero-login personal finance calculator built for Mal
 
 KEY FEATURES (35+ Local Tools)
 
-1. Net Salary & YA 2026 Tax Estimator
-• Gross ↔ Net reverse salary calculator with 2025/26 EPF (KWSP), PERKESO SOCSO & EIS (RM6,000 ceiling), and est. monthly PCB
-• KWSP 3-account split (75% / 15% / 10%), Age 60+ Akaun Emas, Foreign 2% EPF & KWSP 2026 RIA / i-Saraan checks
-• YA 2026 tax relief checklist, Zakat Pendapatan 2.5% (1:1 rebate), bonus/13th-month preview & raise/job-hop reality check
+1. Net Salary & YA 2026/27 Tax Estimator
+• Gross ↔ Net reverse salary calculator with 2026/27 EPF (KWSP), PERKESO SOCSO & EIS (RM6,000 ceiling), and est. monthly PCB
+• KWSP 3-account split (75% / 15% / 10%), Age 60+ Akaun Emas, Foreign 2% EPF & KWSP 2026/27 RIA / i-Saraan checks
+• YA 2026/27 tax relief checklist, Zakat Pendapatan 2.5% (1:1 rebate), bonus/13th-month preview & raise/job-hop reality check
 • Borang TP3 mid-year job change simulator, Non-Resident 30% & 182-day refund, Joint vs Separate tax, Sdn Bhd Salary vs Dividend, Freelancer CP500 & e-Invoice threshold check
 • SG↔MY commute IRAS estimate, OT checker (÷26 statutory rule), Section 18A/60E proration, Maternity 98d / Paternity 7d & EIS JSA layoff estimator
 
@@ -70,10 +70,10 @@ GajiMate ialah kalkulator kewangan peribadi 100% luar talian tanpa log masuk yan
 
 CIRI UTAMA (35+ Alat Tempatan)
 
-1. Gaji Bersih & Cukai YA 2026
-• Kiraan Kasar ↔ Bersih dengan jadual KWSP 2025/26, PERKESO SOCSO & SIP/EIS (siling RM6,000) dan anggaran PCB bulanan
-• Pecahan 3 akaun KWSP (75% / 15% / 10%), Akaun Emas 60+, KWSP 2% pekerja asing & semakan KWSP 2026 RIA / i-Saraan
-• Senarai pelepasan cukai YA 2026, Zakat Pendapatan 2.5% (rebat 1:1), anggaran bonus & kenaikan gaji
+1. Gaji Bersih & Cukai YA 2026/27
+• Kiraan Kasar ↔ Bersih dengan jadual KWSP 2026/27, PERKESO SOCSO & SIP/EIS (siling RM6,000) dan anggaran PCB bulanan
+• Pecahan 3 akaun KWSP (75% / 15% / 10%), Akaun Emas 60+, KWSP 2% pekerja asing & semakan KWSP 2026/27 RIA / i-Saraan
+• Senarai pelepasan cukai YA 2026/27, Zakat Pendapatan 2.5% (rebat 1:1), anggaran bonus & kenaikan gaji
 • Simulasi Borang TP3 tukar kerja, cukai bukan pemastautin 30%, cukai Bersama vs Berasingan, Sdn Bhd Gaji vs Dividen, CP500 & e-Invois
 • Kiraan OT (peraturan ÷26), SG↔MY, prorata Seksyen 18A/60E & anggaran JSA EIS
 
@@ -118,10 +118,10 @@ GajiMate 是一款专为马来西亚打造的 100% 离线、免登录个人财�
 
 核心功能（35+ 本地工具）
 
-1. 实领薪资与 YA 2026 税务
-• Gross ↔ Net 正反推算：涵盖 2025/26 EPF（KWSP）、PERKESO SOCSO / EIS（RM6,000 封顶）与预估月度 PCB
-• KWSP 三账户拆分（75% / 15% / 10%）、60 岁以上 Akaun Emas、外籍员工 2% EPF 与 KWSP 2026 RIA 达标测算
-• YA 2026 税务减免清单、Zakat 2.5%（1:1 退税）、年终奖/13 薪预览与跳槽涨薪净收益对比
+1. 实领薪资与 YA 2026/27 税务
+• Gross ↔ Net 正反推算：涵盖 2026/27 EPF（KWSP）、PERKESO SOCSO / EIS（RM6,000 封顶）与预估月度 PCB
+• KWSP 三账户拆分（75% / 15% / 10%）、60 岁以上 Akaun Emas、外籍员工 2% EPF 与 KWSP 2026/27 RIA 达标测算
+• YA 2026/27 税务减免清单、Zakat 2.5%（1:1 退税）、年终奖/13 薪预览与跳槽涨薪净收益对比
 • Borang TP3 年中换工预估、非居民 30% 与 182 天退税、夫妻联合 vs 分开报税、Sdn Bhd 薪资 vs 分红、CP500 自由职业者预缴与 e-Invoice 门槛检查
 • 新马通勤 IRAS 参考、加班费 OT（法定 ÷26 规则）、产假 98 天/陪产假 7 天与 EIS 裁员津贴测算
 
