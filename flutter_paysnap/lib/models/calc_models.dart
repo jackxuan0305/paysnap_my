@@ -54,6 +54,8 @@ class SalaryInput {
   final double monthlyZakat; // Optional monthly PZB (1:1 tax rebate)
   final double annualExtraTaxRelief; // Optional annual reliefs (lifestyle, medical, etc.)
   final bool isTaxResident; // False = Non-resident 30% flat tax (no reliefs)
+  final int taxYear; // 2026 (default) or 2027 (Budget 2027)
+  final bool includeLindung24Jam; // Voluntary local (RM150 relief in YA 2027) or mandatory foreign 0.75%
 
   const SalaryInput({
     this.monthlyGross = 5000,
@@ -69,6 +71,8 @@ class SalaryInput {
     this.monthlyZakat = 0,
     this.annualExtraTaxRelief = 0,
     this.isTaxResident = true,
+    this.taxYear = 2026,
+    this.includeLindung24Jam = false,
   });
 
   /// Statutory-liable monthly gross (basic + EPF-able fixed allowance).
@@ -107,6 +111,8 @@ class SalaryInput {
     double? monthlyZakat,
     double? annualExtraTaxRelief,
     bool? isTaxResident,
+    int? taxYear,
+    bool? includeLindung24Jam,
   }) {
     return SalaryInput(
       monthlyGross: monthlyGross ?? this.monthlyGross,
@@ -124,6 +130,8 @@ class SalaryInput {
       monthlyZakat: monthlyZakat ?? this.monthlyZakat,
       annualExtraTaxRelief: annualExtraTaxRelief ?? this.annualExtraTaxRelief,
       isTaxResident: isTaxResident ?? this.isTaxResident,
+      taxYear: taxYear ?? this.taxYear,
+      includeLindung24Jam: includeLindung24Jam ?? this.includeLindung24Jam,
     );
   }
 }
@@ -187,6 +195,7 @@ class SalaryResult {
   final double epfEmployeeRatePct;
   final double socsoEmployee;
   final double eisEmployee;
+  final double lindung24JamEmployee;
   final double pcbMonthly;
   final double totalDeductions;
   final double netMonthly; // Take-home incl. exempt allowance
@@ -210,6 +219,8 @@ class SalaryResult {
   final double zakatMonthly;
   final double annualZakatRebate;
   final double annualExtraTaxRelief;
+  final double lindung24JamRelief;
+  final int taxYear;
 
   final RaiseComparison? raiseComparison;
   final EpfAccountSplit epfAccountSplit;
@@ -222,6 +233,7 @@ class SalaryResult {
     required this.epfEmployeeRatePct,
     required this.socsoEmployee,
     required this.eisEmployee,
+    this.lindung24JamEmployee = 0,
     required this.pcbMonthly,
     required this.totalDeductions,
     required this.netMonthly,
@@ -241,6 +253,8 @@ class SalaryResult {
     this.zakatMonthly = 0,
     this.annualZakatRebate = 0,
     this.annualExtraTaxRelief = 0,
+    this.lindung24JamRelief = 0,
+    this.taxYear = 2026,
     this.raiseComparison,
     this.epfAccountSplit = const EpfAccountSplit(
       totalMonthlyEpf: 0,
@@ -290,31 +304,34 @@ class DsrInput {
     this.refHomeYears = 35,
   });
 
+  static double _nonNegFinite(double v) => v.isFinite && v > 0 ? v : 0.0;
+
   double get recognizedVariableIncome =>
-      (variableIncomeMonthly < 0 ? 0 : variableIncomeMonthly) *
-      (variableHaircutPct.clamp(0.0, 100.0) / 100.0);
+      _nonNegFinite(variableIncomeMonthly) *
+      ((variableHaircutPct.isFinite ? variableHaircutPct : 0.0)
+              .clamp(0.0, 100.0) /
+          100.0);
 
   double get safeSpouseNet =>
-      isJointApplication && spouseNetIncome > 0 ? spouseNetIncome : 0.0;
+      isJointApplication ? _nonNegFinite(spouseNetIncome) : 0.0;
 
   double get safeSpouseCommitments =>
-      isJointApplication && spouseCommitments > 0 ? spouseCommitments : 0.0;
+      isJointApplication ? _nonNegFinite(spouseCommitments) : 0.0;
 
   double get effectiveNetIncome =>
-      (netMonthlyIncome < 0 ? 0 : netMonthlyIncome) +
+      _nonNegFinite(netMonthlyIncome) +
       recognizedVariableIncome +
       safeSpouseNet;
 
-  double get creditCardMinPayment =>
-      (creditCardBalance < 0 ? 0 : creditCardBalance) * 0.05;
+  double get creditCardMinPayment => _nonNegFinite(creditCardBalance) * 0.05;
 
   double get totalCommitments =>
-      (housingLoan < 0 ? 0 : housingLoan) +
-      (carLoan < 0 ? 0 : carLoan) +
-      (personalLoan < 0 ? 0 : personalLoan) +
-      (ptptn < 0 ? 0 : ptptn) +
+      _nonNegFinite(housingLoan) +
+      _nonNegFinite(carLoan) +
+      _nonNegFinite(personalLoan) +
+      _nonNegFinite(ptptn) +
       creditCardMinPayment +
-      (microDebt < 0 ? 0 : microDebt) +
+      _nonNegFinite(microDebt) +
       safeSpouseCommitments;
 
   DsrInput copyWith({
@@ -415,6 +432,8 @@ class HomeUpfrontCost {
   final double valuationFee;
   final double disbursementFee;
   final bool firstTimeExemptApplied;
+  final bool firstTimePartialExemptApplied;
+  final double stampDutySavedByFtb;
   final bool nonCitizenRateApplied;
   final double localEquivalentMot;
 
@@ -428,6 +447,8 @@ class HomeUpfrontCost {
     this.valuationFee = 0,
     this.disbursementFee = 0,
     required this.firstTimeExemptApplied,
+    this.firstTimePartialExemptApplied = false,
+    this.stampDutySavedByFtb = 0,
     this.nonCitizenRateApplied = false,
     this.localEquivalentMot = 0,
   });
@@ -1414,6 +1435,7 @@ class LoanInput {
   final bool isFirstTimeHomeBuyer;
   final bool isSubsale;
   final bool isNonCitizenBuyer;
+  final int taxYear; // 2026 (default) or 2027 (Budget 2027)
   final double price;
   final DownPaymentMode downPaymentMode;
   final double downPaymentValue; // % (0-100) or RM depending on mode
@@ -1437,6 +1459,7 @@ class LoanInput {
     this.isFirstTimeHomeBuyer = false,
     this.isSubsale = false,
     this.isNonCitizenBuyer = false,
+    this.taxYear = 2026,
     required this.price,
     this.downPaymentMode = DownPaymentMode.percent,
     this.downPaymentValue = 10.0,
@@ -1475,6 +1498,7 @@ class LoanInput {
     bool? isFirstTimeHomeBuyer,
     bool? isSubsale,
     bool? isNonCitizenBuyer,
+    int? taxYear,
     double? price,
     DownPaymentMode? downPaymentMode,
     double? downPaymentValue,
@@ -1494,6 +1518,7 @@ class LoanInput {
       isFirstTimeHomeBuyer: isFirstTimeHomeBuyer ?? this.isFirstTimeHomeBuyer,
       isSubsale: isSubsale ?? this.isSubsale,
       isNonCitizenBuyer: isNonCitizenBuyer ?? this.isNonCitizenBuyer,
+      taxYear: taxYear ?? this.taxYear,
       price: price ?? this.price,
       downPaymentMode: downPaymentMode ?? this.downPaymentMode,
       downPaymentValue: downPaymentValue ?? this.downPaymentValue,

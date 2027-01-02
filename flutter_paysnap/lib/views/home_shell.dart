@@ -27,6 +27,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   BannerAd? _bannerAd;
   bool _bannerLoaded = false;
+  final Set<int> _visitedTabs = {0};
 
   @override
   void initState() {
@@ -405,14 +406,14 @@ class _HomeShellState extends State<HomeShell> {
       String badge,
     })>[
       (title: pick('EPF / SOCSO / EIS / PCB Salary', 'Gaji Bersih EPF / SOCSO / EIS / PCB', '薪资净额 EPF / SOCSO / EIS / PCB'), kw: 'salary epf socso eis pcb net gross kwsp perkeso 薪资 公积金', tab: 0, loanType: null, badge: 'Salary'),
-      (title: pick('YA 2026 Relief Checklist & Stamp Duty', 'Semak Pelepasan YA 2026 & Duti Setem', 'YA 2026 税务减免清单 & 合同印花税'), kw: 'tax relief 2026 childcare vaccine sport parent 减免 报税', tab: 0, loanType: null, badge: 'Salary'),
+      (title: pick('YA 2026/27 Relief Checklist & Stamp Duty', 'Semak Pelepasan YA 2026/27 & Duti Setem', 'YA 2026/27 税务减免清单 & 合同印花税'), kw: 'tax relief 2026 2027 lindung ai pet shoes postnatal tuition childcare vaccine sport parent 减免 报税', tab: 0, loanType: null, badge: 'Salary'),
       (title: pick('Zakat Pendapatan 2.5% (1:1 Rebate)', 'Zakat Pendapatan 2.5% (Rebat 1:1)', 'Zakat Pendapatan 2.5%（1:1 抵税）'), kw: 'zakat pzb nisab islam rebate 天课', tab: 0, loanType: null, badge: 'Salary'),
       (title: pick('Payday Bucket Planner (50/30/20)', 'Agihan Hari Gaji (50/30/20)', '发薪日顶层分配（50/30/20）'), kw: 'payday bucket budget save 50 30 20 发薪 分配', tab: 0, loanType: null, badge: 'Salary'),
       (title: pick('Bonus / 13th Month & Raise Check', 'Bonus / Bulan 13 & Semak Kenaikan', '花红 / 第 13 个月 & 加薪实得'), kw: 'bonus 13th raise inflation 奖金 加薪', tab: 0, loanType: null, badge: 'Salary'),
-      (title: pick('Overtime (÷26), OT Goal & Sec. 18A', 'OT (÷26), Sasaran Jam & Sek. 18A', '加班费 (÷26)、目标工时 & 无薪假 18A'), kw: 'ot overtime 26 minimum wage 1700 unpaid leave 18a 加班 无薪假', tab: 0, loanType: null, badge: 'Salary'),
+      (title: pick('Overtime (÷26), OT Goal & Sec. 18A', 'OT (÷26), Sasaran Jam & Sek. 18A', '加班费 (÷26)、目标工时 & 无薪假 18A'), kw: 'ot overtime 26 minimum wage 1700 2000 unpaid leave 18a 加班 无薪假 最低薪', tab: 0, loanType: null, badge: 'Salary'),
       (title: pick('Mid-Year Job Switch / Borang TP3', 'Tukar Kerja / Borang TP3', '年中跳槽 / Borang TP3 模拟器'), kw: 'tp3 job switch mid year 跳槽 补税', tab: 0, loanType: null, badge: 'Salary'),
       (title: pick('Sdn Bhd Salary vs Dividend Optimizer', 'Gaji vs Dividen Sdn Bhd', 'Sdn Bhd 薪资 vs 分红优化'), kw: 'sdn bhd dividend sme 2% 公司 分红', tab: 0, loanType: null, badge: 'Salary'),
-      (title: pick('KWSP 2026 RIA & i-Saraan Check', 'KWSP 2026 RIA & i-Saraan', 'KWSP 2026 RIA 基准 & i-Saraan'), kw: 'kwsp ria i-saraan retirement 2026 100k 退休', tab: 0, loanType: null, badge: 'Salary'),
+      (title: pick('KWSP 2026/27 RIA & i-Saraan Check', 'KWSP 2026/27 RIA & i-Saraan', 'KWSP 2026/27 RIA 基准 & i-Saraan'), kw: 'kwsp ria i-saraan retirement 2026 2027 100k 300k 退休', tab: 0, loanType: null, badge: 'Salary'),
       (title: pick('Freelancer Form B, CP500 & e-Invoice', 'Form B, CP500 & e-Invois v4.8', '自由职业 Form B、CP500 & 电子发票'), kw: 'freelancer form b cp500 e-invoice 3m sst 自由职业 电子发票', tab: 0, loanType: null, badge: 'Salary'),
       (title: pick('Retrenchment, Resign Buyout & Leave', 'Pampasan, Tebus Notis & Cuti', '裁员赔偿、辞职买断 & 法定假期'), kw: 'retrenchment layoff eis jsa resign buyout 60e maternity paternity 裁员 辞职 产假 年假', tab: 0, loanType: null, badge: 'Salary'),
       (title: pick('Joint vs Separate Tax & PRS / SSPN', 'Cukai Bersama vs Asing & PRS/SSPN', '夫妻合并 vs 分开报税 & PRS/SSPN'), kw: 'joint separate tax prs sspn 夫妻 合并报税', tab: 0, loanType: null, badge: 'Salary'),
@@ -687,6 +688,7 @@ class _HomeShellState extends State<HomeShell> {
     }
     final showBanner = !adsSuppressed && _bannerLoaded && _bannerAd != null;
     final p = AppPalette.of(context);
+    _visitedTabs.add(provider.currentTab);
 
     return Scaffold(
       appBar: AppBar(
@@ -805,11 +807,11 @@ class _HomeShellState extends State<HomeShell> {
       ),
       body: IndexedStack(
         index: provider.currentTab,
-        children: const [
-          SalaryTab(),
-          DsrTab(),
-          LoanTab(),
-          CompareTab(),
+        children: [
+          _visitedTabs.contains(0) ? const SalaryTab() : const SizedBox.shrink(),
+          _visitedTabs.contains(1) ? const DsrTab() : const SizedBox.shrink(),
+          _visitedTabs.contains(2) ? const LoanTab() : const SizedBox.shrink(),
+          _visitedTabs.contains(3) ? const CompareTab() : const SizedBox.shrink(),
         ],
       ),
       bottomNavigationBar: Column(

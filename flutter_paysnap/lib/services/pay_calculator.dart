@@ -6,6 +6,9 @@ import 'package:paysnap_my/models/calc_models.dart';
 /// Tax brackets reused directly from TaxSnap MY (lhdn_einvoice/local_tax_engine.dart).
 class PayCalculator {
   static const double personalReliefMyr = 9000.0;
+  static const double personalRelief2027Myr = 12000.0;
+  static const double lindung24JamRate = 0.0075;
+  static const double lindung24JamReliefCapMyr = 150.0;
   static const double spouseReliefMyr = 4000.0;
   static const double childReliefEachMyr = 2000.0;
   static const double epfTaxReliefCapMyr = 4000.0;
@@ -13,16 +16,20 @@ class PayCalculator {
   static const double individualRebateMyr = 400.0;
   static const double inflationBenchmarkPct = 3.0;
 
-  /// Malaysia resident progressive tax brackets (YA 2025 / YA 2026).
+  static double personalReliefForYear(int taxYear) =>
+      taxYear >= 2027 ? personalRelief2027Myr : personalReliefMyr;
+
+  /// Malaysia resident progressive tax brackets (YA 2025/2026 default; YA 2027 Budget 2027).
   static ({double taxPayable, double marginalRatePct}) computeMalaysiaTax(
     double chargeableIncome, {
     double zakatRebateMyr = 0.0,
     bool isJointAssessment = false,
+    int taxYear = 2026,
   }) {
     if (chargeableIncome <= 0) {
       return (taxPayable: 0.0, marginalRatePct: 0.0);
     }
-    const brackets = [
+    const brackets2026 = [
       (cap: 5000.0, rate: 0.00),
       (cap: 20000.0, rate: 0.01),
       (cap: 35000.0, rate: 0.03),
@@ -34,6 +41,21 @@ class PayCalculator {
       (cap: 2000000.0, rate: 0.28),
       (cap: double.infinity, rate: 0.30),
     ];
+    // Budget 2027 (YA 2027): 70k-100k 18%, 100k-150k 24%, >1M 30%.
+    const brackets2027 = [
+      (cap: 5000.0, rate: 0.00),
+      (cap: 20000.0, rate: 0.01),
+      (cap: 35000.0, rate: 0.03),
+      (cap: 50000.0, rate: 0.06),
+      (cap: 70000.0, rate: 0.11),
+      (cap: 100000.0, rate: 0.18),
+      (cap: 150000.0, rate: 0.24),
+      (cap: 400000.0, rate: 0.25),
+      (cap: 600000.0, rate: 0.26),
+      (cap: 1000000.0, rate: 0.28),
+      (cap: double.infinity, rate: 0.30),
+    ];
+    final brackets = taxYear >= 2027 ? brackets2027 : brackets2026;
 
     double prev = 0.0;
     double tax = 0.0;
@@ -71,7 +93,7 @@ class PayCalculator {
     final exempt =
         input.safeExemptAllowance.isFinite ? input.safeExemptAllowance : 0.0;
     if (gross <= 0 && exempt <= 0) {
-      return const SalaryResult(
+      return SalaryResult(
         grossMonthly: 0,
         exemptAllowance: 0,
         epfEmployee: 0,
@@ -90,6 +112,7 @@ class PayCalculator {
         annualChargeableIncome: 0,
         annualTaxEstimated: 0,
         marginalTaxRatePct: 0,
+        taxYear: input.taxYear >= 2027 ? 2027 : 2026,
       );
     }
 
@@ -119,6 +142,19 @@ class PayCalculator {
     final eisEmployer =
         (gross <= 0 || input.isAge60OrAbove) ? 0.0 : bracket.eisEmployer;
 
+    final taxYear = input.taxYear >= 2027 ? 2027 : 2026;
+    final selfRelief = personalReliefForYear(taxYear);
+    final lindungActive = gross > 0 &&
+        !input.isAge60OrAbove &&
+        (input.includeLindung24Jam || (taxYear >= 2027 && isForeign2));
+    final lindung24JamEmployee = lindungActive
+        ? _round2(min(gross, StatutoryTables.perkesoWageCeiling) * lindung24JamRate)
+        : 0.0;
+    final lindung24JamRelief =
+        (taxYear >= 2027 && !isForeign2 && input.includeLindung24Jam)
+            ? min(_round2(lindung24JamEmployee * 12.0), lindung24JamReliefCapMyr)
+            : 0.0;
+
     final annualGross = gross * 12.0;
     final annualEpfRelief = min(epfEmployee * 12.0, epfTaxReliefCapMyr);
     final spouseRelief =
@@ -136,14 +172,16 @@ class PayCalculator {
       0.0,
       annualGross -
           annualEpfRelief -
-          personalReliefMyr -
+          selfRelief -
           spouseRelief -
           childRelief -
+          lindung24JamRelief -
           safeExtraRelief,
     );
     final residentTaxInfo = computeMalaysiaTax(
       annualChargeable,
       zakatRebateMyr: annualZakat,
+      taxYear: taxYear,
     );
     final isResident = input.isTaxResident;
     final nonResidentTaxAnnual = _round2(annualGross * 0.30);
@@ -159,8 +197,11 @@ class PayCalculator {
     final residentMonthlyDelta = _round2(residentRefundAnnual / 12.0);
     final pcbMonthly = _round2(annualTaxUsed / 12.0);
 
-    final totalDeductions =
-        _round2(epfEmployee + socsoEmployee + eisEmployee + pcbMonthly);
+    final totalDeductions = _round2(epfEmployee +
+        socsoEmployee +
+        eisEmployee +
+        lindung24JamEmployee +
+        pcbMonthly);
     final netMonthly = _round2(max(0.0, gross - totalDeductions) + exempt);
     final totalEmployerBonus =
         _round2(epfEmployer + socsoEmployer + eisEmployer);
@@ -214,14 +255,16 @@ class PayCalculator {
         annualGross +
             bonus -
             annualEpfWithBonus -
-            personalReliefMyr -
+            selfRelief -
             spouseRelief -
             childRelief -
+            lindung24JamRelief -
             safeExtraRelief,
       );
       final taxWithBonus = computeMalaysiaTax(
         chargeableWithBonus,
         zakatRebateMyr: annualZakat,
+        taxYear: taxYear,
       ).taxPayable;
       final bonusPcb = isResident
           ? _round2(max(0.0, taxWithBonus - residentTaxInfo.taxPayable))
@@ -272,6 +315,7 @@ class PayCalculator {
       epfEmployeeRatePct: eeEpfRate,
       socsoEmployee: socsoEmployee,
       eisEmployee: eisEmployee,
+      lindung24JamEmployee: lindung24JamEmployee,
       pcbMonthly: pcbMonthly,
       totalDeductions: totalDeductions,
       netMonthly: netMonthly,
@@ -291,6 +335,8 @@ class PayCalculator {
       zakatMonthly: _round2(safeZakatMonthly),
       annualZakatRebate: annualZakat,
       annualExtraTaxRelief: _round2(safeExtraRelief),
+      lindung24JamRelief: lindung24JamRelief,
+      taxYear: taxYear,
       raiseComparison: raise,
       epfAccountSplit: epfSplit,
       bonusMonth: bonusMonth,
@@ -371,7 +417,11 @@ class PayCalculator {
   /// Calculates DSR with variable-income haircut, optional joint applicant,
   /// reverse max mortgage capacity, and OPR (+0.25% / +0.50%) stress test.
   static DsrResult calculateDsr(DsrInput input) {
-    final baseNet = max(0.0, input.netMonthlyIncome);
+    final baseNet =
+        input.netMonthlyIncome.isFinite ? max(0.0, input.netMonthlyIncome) : 0.0;
+    final refRate =
+        input.refHomeRatePct.isFinite ? max(0.0, input.refHomeRatePct) : 0.0;
+    final refYears = max(1, input.refHomeYears);
     final varRecog = _round2(input.recognizedVariableIncome);
     final spouseNet = _round2(input.safeSpouseNet);
     final spouseCommit = _round2(input.safeSpouseCommitments);
@@ -392,27 +442,32 @@ class PayCalculator {
       riskLevel = DsrRiskLevel.high;
     }
 
-    final thresholdRatio = input.maxDsrThresholdPct.clamp(1.0, 100.0) / 100.0;
+    final thresholdRatio =
+        (input.maxDsrThresholdPct.isFinite ? input.maxDsrThresholdPct : 65.0)
+                .clamp(1.0, 100.0) /
+            100.0;
     final maxAllowedMonthly = effectiveNet * thresholdRatio;
     final remainingCapacity = _round2(max(0.0, maxAllowedMonthly - totalCommit));
     final maxHomeLoan = estimatePrincipalFromMonthlyPayment(
       monthlyPayment: remainingCapacity,
-      annualRatePct: input.refHomeRatePct,
-      tenureYears: input.refHomeYears,
+      annualRatePct: refRate,
+      tenureYears: refYears,
     );
 
     final stressPrincipal = maxHomeLoan > 0
         ? maxHomeLoan
         : estimatePrincipalFromMonthlyPayment(
-            monthlyPayment: max(0.0, input.housingLoan),
-            annualRatePct: input.refHomeRatePct,
-            tenureYears: input.refHomeYears,
+            monthlyPayment: input.housingLoan.isFinite
+                ? max(0.0, input.housingLoan)
+                : 0.0,
+            annualRatePct: refRate,
+            tenureYears: refYears,
           );
     final baseStressMonthly = stressPrincipal > 0
         ? _monthlyReducingBalance(
             principal: stressPrincipal,
-            annualRatePct: input.refHomeRatePct,
-            months: input.refHomeYears * 12,
+            annualRatePct: refRate,
+            months: refYears * 12,
           )
         : 0.0;
     final baseStressDsrBase =
@@ -421,12 +476,12 @@ class PayCalculator {
     final stressPoints = <OprStressPoint>[
       for (final delta in [0.25, 0.50])
         () {
-          final stressedRate = input.refHomeRatePct + delta;
+          final stressedRate = refRate + delta;
           final stressedMonthly = stressPrincipal > 0
               ? _monthlyReducingBalance(
                   principal: stressPrincipal,
                   annualRatePct: stressedRate,
-                  months: input.refHomeYears * 12,
+                  months: refYears * 12,
                 )
               : 0.0;
           final extra = _round2(max(0.0, stressedMonthly - baseStressMonthly));
@@ -472,9 +527,11 @@ class PayCalculator {
     bool includeLegalSst8Pct = true,
     bool isSubsale = false,
     bool isNonCitizenBuyer = false,
+    int taxYear = 2026,
   }) {
-    final safePrice = max(0.0, price);
-    final safePrincipal = max(0.0, principal);
+    final safePrice = price.isFinite ? max(0.0, price) : 0.0;
+    final safePrincipal = principal.isFinite ? max(0.0, principal) : 0.0;
+    final safeDownPayment = downPayment.isFinite ? max(0.0, downPayment) : 0.0;
 
     double localMot = 0.0;
     double rem = safePrice;
@@ -492,16 +549,25 @@ class PayCalculator {
     }
 
     // Budget 2026 (eff. 1 Jan 2026): non-citizen / foreign company residential MOT = flat 8%.
-    double mot = isNonCitizenBuyer ? safePrice * 0.08 : localMot;
-    double loanStamp = safePrincipal * 0.005;
-    final exempt = !isNonCitizenBuyer &&
-        isFirstTimeHomeBuyer &&
-        safePrice > 0 &&
-        safePrice <= 500000.0;
-    if (exempt) {
-      mot = 0.0;
-      loanStamp = 0.0;
+    final baseMot = isNonCitizenBuyer ? safePrice * 0.08 : localMot;
+    final baseLoanStamp = safePrincipal * 0.005;
+    double mot = baseMot;
+    double loanStamp = baseLoanStamp;
+    bool fullExempt = false;
+    bool partialExempt = false;
+    if (!isNonCitizenBuyer && isFirstTimeHomeBuyer && safePrice > 0) {
+      if (safePrice <= 500000.0) {
+        fullExempt = true;
+        mot = 0.0;
+        loanStamp = 0.0;
+      } else if (taxYear >= 2027 && safePrice <= 750000.0) {
+        // Budget 2027 (SPA 1 Jan 2027 - 31 Dec 2030): first RM500k 100% exempt + balance 50% exempt.
+        partialExempt = true;
+        mot = max(0.0, localMot - 9000.0) * 0.5;
+        loanStamp = max(0.0, safePrincipal - 500000.0) * 0.005 * 0.5;
+      }
     }
+    final savedByFtb = _round2((baseMot - mot) + (baseLoanStamp - loanStamp));
 
     double legalFee(double amt) {
       if (amt <= 0) return 0.0;
@@ -527,7 +593,7 @@ class PayCalculator {
         : 0.0;
 
     return HomeUpfrontCost(
-      downPayment: _round2(max(0.0, downPayment)),
+      downPayment: _round2(safeDownPayment),
       motStampDuty: _round2(mot),
       loanStampDuty: _round2(loanStamp),
       spaLegalFee: spaLegal,
@@ -535,7 +601,9 @@ class PayCalculator {
       legalSst8Pct: sst8,
       valuationFee: valFee,
       disbursementFee: disbursement,
-      firstTimeExemptApplied: exempt,
+      firstTimeExemptApplied: fullExempt,
+      firstTimePartialExemptApplied: partialExempt,
+      stampDutySavedByFtb: savedByFtb,
       nonCitizenRateApplied: isNonCitizenBuyer,
       localEquivalentMot: _round2(localMot),
     );
@@ -998,14 +1066,19 @@ class PayCalculator {
   /// Calculates Home Loan (Reducing Balance + Upfront + Extra Pay + Refinance)
   /// or Car Loan (Flat Rate w/ EIR OR 2026 Reducing Balance + running cost).
   static LoanResult calculateLoan(LoanInput input) {
-    final price = max(0.0, input.price);
-    final downAmt = _round2(input.downPaymentAmount);
-    final downPct = _round2(input.downPaymentPercent);
-    final principal = _round2(input.principal);
+    final price = input.price.isFinite ? max(0.0, input.price) : 0.0;
+    final rawDown = input.downPaymentAmount;
+    final downAmt = rawDown.isFinite ? _round2(rawDown) : 0.0;
+    final rawDownPct = input.downPaymentPercent;
+    final downPct = rawDownPct.isFinite ? _round2(rawDownPct) : 0.0;
+    final rawPrincipal = input.principal;
+    final principal = rawPrincipal.isFinite ? _round2(rawPrincipal) : 0.0;
     final years = max(1, input.tenureYears);
     final months = years * 12;
-    final annualRate = max(0.0, input.annualRatePct);
-    final runningCost = input.type == LoanType.carLoan
+    final annualRate =
+        input.annualRatePct.isFinite ? max(0.0, input.annualRatePct) : 0.0;
+    final runningCost = input.type == LoanType.carLoan &&
+            input.carRunningCostMonthly.isFinite
         ? _round2(max(0.0, input.carRunningCostMonthly))
         : 0.0;
     final upfront = input.type == LoanType.homeLoan
@@ -1017,6 +1090,7 @@ class PayCalculator {
             includeLegalSst8Pct: input.includeLegalSst8Pct,
             isSubsale: input.isSubsale,
             isNonCitizenBuyer: input.isNonCitizenBuyer,
+            taxYear: input.taxYear,
           )
         : null;
     final safeMrta =
@@ -1188,18 +1262,22 @@ class PayCalculator {
         ? max(0.0, newSalaryInput.monthlyZakat * 12.0)
         : 0.0;
 
+    final taxYear = newSalaryInput.taxYear >= 2027 ? 2027 : 2026;
+    final selfRelief = personalReliefForYear(taxYear);
     final chargeable = max(
       0.0,
       actualAnnualGross -
           actualAnnualEpfRelief -
-          personalReliefMyr -
+          selfRelief -
           spouseRelief -
           childRelief -
+          newRes.lindung24JamRelief -
           extraRelief,
     );
     final actualTax = computeMalaysiaTax(
       chargeable,
       zakatRebateMyr: annualZakat,
+      taxYear: taxYear,
     ).taxPayable;
     final pcbWithoutTp3Monthly = newRes.pcbMonthly;
     final totalPcbWithoutTp3 = safePrevPcb + pcbWithoutTp3Monthly * remaining;
@@ -1217,15 +1295,17 @@ class PayCalculator {
     );
   }
 
-  /// Malaysia SME corporate tax (YA 2024-2026): 15% / 17% / 24%.
-  static double _computeSmeCorporateTax(double profit) {
+  /// Malaysia SME corporate tax: YA 2024-2026 (15%/17%/24%), YA 2027 Budget 2027 (14%/16%/24%).
+  static double _computeSmeCorporateTax(double profit, {int taxYear = 2026}) {
     if (!profit.isFinite || profit <= 0) return 0.0;
+    final r1 = taxYear >= 2027 ? 0.14 : 0.15;
+    final r2 = taxYear >= 2027 ? 0.16 : 0.17;
     double tax = 0.0;
     final tier1 = min(profit, 150000.0);
-    tax += tier1 * 0.15;
+    tax += tier1 * r1;
     if (profit > 150000.0) {
       final tier2 = min(profit - 150000.0, 450000.0);
-      tax += tier2 * 0.17;
+      tax += tier2 * r2;
     }
     if (profit > 600000.0) {
       tax += (profit - 600000.0) * 0.24;
@@ -1239,6 +1319,7 @@ class PayCalculator {
     required double annualCompanyProfit,
     required double monthlyDirectorSalary,
     double extraAnnualRelief = 0,
+    int taxYear = 2026,
   }) {
     final safeProfit =
         annualCompanyProfit.isFinite ? max(0.0, annualCompanyProfit) : 0.0;
@@ -1264,15 +1345,16 @@ class PayCalculator {
       final annEr = _round2(erEpfMo * 12.0);
       final annEe = _round2(eeEpfMo * 12.0);
       final compTaxable = max(0.0, safeProfit - annSal - annEr);
-      final corpTax = _computeSmeCorporateTax(compTaxable);
+      final corpTax = _computeSmeCorporateTax(compTaxable, taxYear: taxYear);
       final dividend = _round2(max(0.0, compTaxable - corpTax));
       final divTax = dividend > 100000.0
           ? _round2((dividend - 100000.0) * 0.02)
           : 0.0;
       final epfRelief = min(annEe, epfTaxReliefCapMyr);
+      final selfRelief = personalReliefForYear(taxYear);
       final chargeable =
-          max(0.0, annSal - epfRelief - personalReliefMyr - safeExtra);
-      final pTax = computeMalaysiaTax(chargeable).taxPayable;
+          max(0.0, annSal - epfRelief - selfRelief - safeExtra);
+      final pTax = computeMalaysiaTax(chargeable, taxYear: taxYear).taxPayable;
       final leakage = _round2(corpTax + pTax + divTax);
       return (
         annualSalary: annSal,
@@ -1620,13 +1702,20 @@ class PayCalculator {
     final safePrice = propertyPrice.isFinite ? max(0.0, propertyPrice) : 0.0;
     final safeMort = monthlyMortgage.isFinite ? max(0.0, monthlyMortgage) : 0.0;
     final safeRent = monthlyRent.isFinite ? max(0.0, monthlyRent) : 0.0;
-    final safeVac = vacancyMonthsPerYear.clamp(0.0, 12.0);
+    final safeVac =
+        (vacancyMonthsPerYear.isFinite ? vacancyMonthsPerYear : 0.0)
+            .clamp(0.0, 12.0);
     final safeMaint =
         monthlyMaintenance.isFinite ? max(0.0, monthlyMaintenance) : 0.0;
     final safeTax =
         annualFireAndCukai.isFinite ? max(0.0, annualFireAndCukai) : 0.0;
-    final safeRepPct = annualRepairPctOfRent.clamp(0.0, 50.0) / 100.0;
-    final safeAgent = agentMonthsPerYear.clamp(0.0, 4.0);
+    final safeRepPct =
+        (annualRepairPctOfRent.isFinite ? annualRepairPctOfRent : 0.0)
+                .clamp(0.0, 50.0) /
+            100.0;
+    final safeAgent =
+        (agentMonthsPerYear.isFinite ? agentMonthsPerYear : 0.0)
+            .clamp(0.0, 4.0);
 
     final grossAnnual = _round2(safeRent * 12.0);
     final effectiveAnnual = _round2(safeRent * max(0.0, 12.0 - safeVac));
@@ -1664,6 +1753,7 @@ class PayCalculator {
     required double monthlyTotalEpf,
     double voluntaryAnnual = 0,
     double dividendRatePct = 5.5,
+    int taxYear = 2026,
   }) {
     final safeAge = currentAge.clamp(18, 60);
     final safeBal =
@@ -1673,8 +1763,9 @@ class PayCalculator {
     final safeRate =
         dividendRatePct.isFinite ? dividendRatePct.clamp(0.0, 15.0) : 5.5;
 
-    // Official KWSP 2026 Basic Savings schedule (Akaun Persaraan, age 20->60).
-    const schedule = [
+    // Official KWSP Basic Savings schedule (Akaun Persaraan, age 20->60).
+    // 2026: RM270k at 60. 2027 (eff. 1 Jan 2027, gazetted): RM300k at 60.
+    const schedule2026 = [
       (20, 1500.0),
       (25, 11000.0),
       (30, 26300.0),
@@ -1685,6 +1776,18 @@ class PayCalculator {
       (55, 203000.0),
       (60, 270000.0),
     ];
+    const schedule2027 = [
+      (20, 1600.0),
+      (25, 12300.0),
+      (30, 29300.0),
+      (35, 52400.0),
+      (40, 82400.0),
+      (45, 120000.0),
+      (50, 167000.0),
+      (55, 226000.0),
+      (60, 300000.0),
+    ];
+    final schedule = taxYear >= 2027 ? schedule2027 : schedule2026;
     double benchmark = schedule.first.$2;
     if (safeAge >= 60) {
       benchmark = schedule.last.$2;
@@ -1748,7 +1851,8 @@ class PayCalculator {
     final safeYears = max(1, tenureYears);
     final safeRate = newRatePct.isFinite ? max(0.0, newRatePct) : 0.0;
     final safeFees = closingCosts.isFinite ? max(0.0, closingCosts) : 0.0;
-    final safePenPct = lockInPenaltyPct.clamp(0.0, 10.0);
+    final safePenPct =
+        (lockInPenaltyPct.isFinite ? lockInPenaltyPct : 0.0).clamp(0.0, 10.0);
     final safeCashOut = cashOutAmount.isFinite ? max(0.0, cashOutAmount) : 0.0;
 
     final baseNew = _monthlyReducingBalance(
@@ -1835,7 +1939,8 @@ class PayCalculator {
     final safeBal = balance.isFinite ? max(0.0, balance) : 0.0;
     final safeYears = max(1, min(remainingYears, 30));
     final n = safeYears * 12;
-    final disc = discountPct.clamp(0.0, 50.0) / 100.0;
+    final disc =
+        (discountPct.isFinite ? discountPct : 0.0).clamp(0.0, 50.0) / 100.0;
     final safeRet =
         investReturnPct.isFinite ? investReturnPct.clamp(0.0, 20.0) : 5.5;
 
@@ -1875,6 +1980,7 @@ class PayCalculator {
     double extraReliefs = 0,
     MaritalTaxStatus maritalStatus = MaritalTaxStatus.single,
     int childrenCount = 0,
+    int taxYear = 2026,
   }) {
     final safeRev = annualRevenue.isFinite ? max(0.0, annualRevenue) : 0.0;
     final safeExp =
@@ -1888,11 +1994,12 @@ class PayCalculator {
             : 0.0;
     final childRelief = max(0, childrenCount) * childReliefEachMyr;
     final safeExtra = extraReliefs.isFinite ? max(0.0, extraReliefs) : 0.0;
+    final selfRelief = personalReliefForYear(taxYear);
     final chargeable = max(
       0.0,
-      netBiz - epfRelief - personalReliefMyr - spouseRelief - childRelief - safeExtra,
+      netBiz - epfRelief - selfRelief - spouseRelief - childRelief - safeExtra,
     );
-    final taxInfo = computeMalaysiaTax(chargeable);
+    final taxInfo = computeMalaysiaTax(chargeable, taxYear: taxYear);
     return FreelancerCp500Result(
       netBusinessIncome: netBiz,
       chargeableIncome: _round2(chargeable),
@@ -2032,6 +2139,7 @@ class PayCalculator {
     double spouseExtraRelief = 0,
     double prsContribution = 0,
     double sspnContribution = 0,
+    int taxYear = 2026,
   }) {
     final yG = yourAnnualGross.isFinite ? max(0.0, yourAnnualGross) : 0.0;
     final yE = min(yourAnnualEpf.isFinite ? max(0.0, yourAnnualEpf) : 0.0, epfTaxReliefCapMyr);
@@ -2040,22 +2148,26 @@ class PayCalculator {
     final childRel = max(0, childrenCount) * childReliefEachMyr;
     final yEx = yourExtraRelief.isFinite ? max(0.0, yourExtraRelief) : 0.0;
     final sEx = spouseExtraRelief.isFinite ? max(0.0, spouseExtraRelief) : 0.0;
+    final selfRelief = personalReliefForYear(taxYear);
 
-    final yourChargeable = max(0.0, yG - yE - personalReliefMyr - childRel - yEx);
-    final yourTaxInfo = computeMalaysiaTax(yourChargeable);
-    final spouseChargeable = max(0.0, sG - sE - personalReliefMyr - sEx);
-    final spouseTax = sG > 0 ? computeMalaysiaTax(spouseChargeable).taxPayable : 0.0;
+    final yourChargeable = max(0.0, yG - yE - selfRelief - childRel - yEx);
+    final yourTaxInfo = computeMalaysiaTax(yourChargeable, taxYear: taxYear);
+    final spouseChargeable = max(0.0, sG - sE - selfRelief - sEx);
+    final spouseTax = sG > 0
+        ? computeMalaysiaTax(spouseChargeable, taxYear: taxYear).taxPayable
+        : 0.0;
     final sepTotal = _round2(yourTaxInfo.taxPayable + spouseTax);
 
-    // Joint assessment: combines income, single RM4k EPF cap, RM9k+RM4k spouse relief, RM800 rebate threshold
+    // Joint assessment: combines income, single RM4k EPF cap, RM9k/12k+RM4k spouse relief, RM800 rebate threshold
     final jointEpfCap = min(yE + sE, epfTaxReliefCapMyr);
     final jointChargeable = max(
       0.0,
-      (yG + sG) - jointEpfCap - personalReliefMyr - spouseReliefMyr - childRel - yEx - sEx,
+      (yG + sG) - jointEpfCap - selfRelief - spouseReliefMyr - childRel - yEx - sEx,
     );
     final jointTax = computeMalaysiaTax(
       jointChargeable,
       isJointAssessment: true,
+      taxYear: taxYear,
     ).taxPayable;
 
     final margRate = yourTaxInfo.marginalRatePct / 100.0;
@@ -2082,8 +2194,13 @@ class PayCalculator {
     final safeBal = startingBalance.isFinite ? max(0.0, startingBalance) : 0.0;
     final safeSpend =
         initialMonthlySpend.isFinite ? max(0.0, initialMonthlySpend) : 0.0;
-    final infR = max(0.0, inflationPct) / 100.0;
-    final retMo = max(0.0, postRetireReturnPct) / 100.0 / 12.0;
+    final infR =
+        (inflationPct.isFinite ? max(0.0, inflationPct) : 0.0) / 100.0;
+    final retMo = (postRetireReturnPct.isFinite
+            ? max(0.0, postRetireReturnPct)
+            : 0.0) /
+        100.0 /
+        12.0;
     final safe4 = _round2((safeBal * 0.04) / 12.0);
 
     if (safeBal <= 0 || safeSpend <= 0) {
@@ -2402,7 +2519,17 @@ class PayCalculator {
       );
     }
 
-    final blocks = (annualRent / 250.0).ceil();
+    final rawBlocks = annualRent / 250.0;
+    if (!rawBlocks.isFinite || rawBlocks <= 0 || rawBlocks > 1e12) {
+      return TenancyStampResult(
+        averageAnnualRent: annualRent,
+        ratePer250: rate,
+        originalDuty: 0,
+        duplicateDuty: 0,
+        totalDuty: 0,
+      );
+    }
+    final blocks = rawBlocks.ceil();
     final rawDuty = blocks * rate.toDouble();
     final original = _round2(max(10.0, rawDuty));
     final dup = _round2(safeDups * 10.0);
@@ -2417,7 +2544,7 @@ class PayCalculator {
 
   /// JPJ 2026 Peninsular Malaysia BEV/EV Road Tax by motor output (kW).
   static EvRoadTaxResult calculateEvRoadTax2026({required double motorKw}) {
-    final kw = motorKw.isFinite ? max(0.0, motorKw) : 0.0;
+    final kw = motorKw.isFinite ? motorKw.clamp(0.0, 5000.0) : 0.0;
     if (kw <= 0) {
       return const EvRoadTaxResult(groupCode: 'A', annualRoadTax: 0);
     }
@@ -2675,16 +2802,23 @@ class PayCalculator {
     required double baseChargeableIncome,
     required double extraRelief,
     double zakatRebateMyr = 0.0,
+    int taxYear = 2026,
   }) {
     final baseCi = baseChargeableIncome.isFinite
         ? max(0.0, baseChargeableIncome)
         : 0.0;
     final safeRelief = extraRelief.isFinite ? max(0.0, extraRelief) : 0.0;
     final afterCi = max(0.0, baseCi - safeRelief);
-    final tBefore = computeMalaysiaTax(baseCi, zakatRebateMyr: zakatRebateMyr)
-        .taxPayable;
-    final tAfter = computeMalaysiaTax(afterCi, zakatRebateMyr: zakatRebateMyr)
-        .taxPayable;
+    final tBefore = computeMalaysiaTax(
+      baseCi,
+      zakatRebateMyr: zakatRebateMyr,
+      taxYear: taxYear,
+    ).taxPayable;
+    final tAfter = computeMalaysiaTax(
+      afterCi,
+      zakatRebateMyr: zakatRebateMyr,
+      taxYear: taxYear,
+    ).taxPayable;
     final saved = _round2(max(0.0, tBefore - tAfter));
     final pct = safeRelief > 0 ? _round2((saved / safeRelief) * 100.0) : 0.0;
     return ReliefSavingsResult(

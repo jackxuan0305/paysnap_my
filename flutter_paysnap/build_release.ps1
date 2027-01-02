@@ -1,7 +1,9 @@
 param(
+    [string]$AdmobAppId = $env:ADMOB_APP_ID,
     [string]$RevenueCatGoogleKey = $env:REVENUECAT_GOOGLE_KEY,
     [string]$AdmobBannerUnitId = $env:ADMOB_BANNER_UNIT_ID,
     [string]$AdmobRewardedUnitId = $env:ADMOB_REWARDED_UNIT_ID,
+    [string]$AdmobInterstitialUnitId = $env:ADMOB_INTERSTITIAL_UNIT_ID,
     [switch]$AllowTestAdmobAppId,
     [switch]$DryRun
 )
@@ -15,18 +17,20 @@ try {
     if ([string]::IsNullOrWhiteSpace($RevenueCatGoogleKey)) {
         $errors.Add("REVENUECAT_GOOGLE_KEY is missing.")
     }
+    if ([string]::IsNullOrWhiteSpace($AdmobAppId) -or ($AdmobAppId -match "^ca-app-pub-3940256099942544~" -and -not $AllowTestAdmobAppId)) {
+        $errors.Add("ADMOB_APP_ID is missing or still a Google TEST App ID.")
+    }
     if ([string]::IsNullOrWhiteSpace($AdmobBannerUnitId) -or $AdmobBannerUnitId -match "^ca-app-pub-3940256099942544/") {
         $errors.Add("ADMOB_BANNER_UNIT_ID is missing or still a Google TEST ID.")
     }
     if ([string]::IsNullOrWhiteSpace($AdmobRewardedUnitId) -or $AdmobRewardedUnitId -match "^ca-app-pub-3940256099942544/") {
         $errors.Add("ADMOB_REWARDED_UNIT_ID is missing or still a Google TEST ID.")
     }
+    if ([string]::IsNullOrWhiteSpace($AdmobInterstitialUnitId) -or $AdmobInterstitialUnitId -match "^ca-app-pub-3940256099942544/") {
+        $errors.Add("ADMOB_INTERSTITIAL_UNIT_ID is missing or still a Google TEST ID.")
+    }
     if (-not (Test-Path (Join-Path $scriptDir "android\key.properties"))) {
         $errors.Add("Missing android/key.properties.")
-    }
-    $manifest = Get-Content -Raw (Join-Path $scriptDir "android\app\src\main\AndroidManifest.xml")
-    if ($manifest -match "ca-app-pub-3940256099942544~3347511713" -and -not $AllowTestAdmobAppId) {
-        $errors.Add("AndroidManifest.xml still uses Google's TEST AdMob App ID.")
     }
 
     if ($errors.Count -gt 0) {
@@ -40,8 +44,11 @@ try {
         "--obfuscate",
         "--split-debug-info=build/symbols",
         "--dart-define=REVENUECAT_GOOGLE_KEY=$RevenueCatGoogleKey",
+        "--dart-define=ADMOB_APP_ID=$AdmobAppId",
         "--dart-define=ADMOB_BANNER_UNIT_ID=$AdmobBannerUnitId",
-        "--dart-define=ADMOB_REWARDED_UNIT_ID=$AdmobRewardedUnitId"
+        "--dart-define=ADMOB_REWARDED_UNIT_ID=$AdmobRewardedUnitId",
+        "--dart-define=ADMOB_INTERSTITIAL_UNIT_ID=$AdmobInterstitialUnitId",
+        "--dart-define=ALLOW_DEMO_BILLING=false"
     )
 
     if ($DryRun) {

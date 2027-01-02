@@ -214,6 +214,94 @@ class MoneyInputField extends StatelessWidget {
   }
 }
 
+/// Compact pill segmented switcher for Malaysia tax years (YA 2026 / YA 2027).
+/// Designed so long Malay labels stay on a single line at 360px.
+class TaxYearSegmentedToggle extends StatelessWidget {
+  final String label;
+  final String label2026;
+  final String label2027;
+  final int selectedYear;
+  final ValueChanged<int> onChanged;
+
+  const TaxYearSegmentedToggle({
+    super.key,
+    required this.label,
+    required this.label2026,
+    required this.label2027,
+    required this.selectedYear,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    Widget seg(int yr, String text) {
+      final selected = selectedYear >= 2027 ? yr == 2027 : yr == 2026;
+      return InkWell(
+        key: ValueKey('tax_year_$yr'),
+        borderRadius: BorderRadius.circular(999),
+        onTap: () => onChanged(yr),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            text,
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+              color: selected ? Colors.white : p.textDark,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: p.textDark,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: p.surfaceInput,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: p.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                seg(2026, label2026),
+                seg(2027, label2027),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class KeyValueRow extends StatelessWidget {
   final String label;
   final String value;

@@ -62,12 +62,18 @@ class _UnlockSheetBodyState extends State<_UnlockSheetBody> {
   }
 
   Future<void> _watchAd() async {
+    if (_loadingAd || _buyingPro || _restoring) return;
     setState(() {
       _loadingAd = true;
       _errorText = null;
     });
     final adService = context.read<AdService>();
-    final earned = await adService.showRewardedAd(isCancelled: () => _dismissed);
+    var earned = false;
+    try {
+      earned = await adService.showRewardedAd(isCancelled: () => _dismissed);
+    } catch (_) {
+      earned = false;
+    }
     if (!mounted) return;
     if (earned) {
       Navigator.pop(context, UnlockOutcome.watchedAd);
@@ -80,6 +86,7 @@ class _UnlockSheetBodyState extends State<_UnlockSheetBody> {
   }
 
   Future<void> _buyPro() async {
+    if (_loadingAd || _buyingPro || _restoring) return;
     setState(() {
       _buyingPro = true;
       _errorText = null;
@@ -108,6 +115,7 @@ class _UnlockSheetBodyState extends State<_UnlockSheetBody> {
   }
 
   Future<void> _restorePro() async {
+    if (_loadingAd || _buyingPro || _restoring) return;
     setState(() {
       _restoring = true;
       _errorText = null;

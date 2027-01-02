@@ -266,6 +266,7 @@ class _LoanTabState extends State<LoanTab> {
   }
 
   Future<void> _exportAmortizationCsv(LoanResult result) async {
+    if (_exportingCsv) return;
     setState(() => _exportingCsv = true);
     try {
       final csv = PayCalculator.buildFullAmortizationCsv(
@@ -432,7 +433,18 @@ class _LoanTabState extends State<LoanTab> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<AppProvider>();
+    final provider = context.read<AppProvider>();
+    context.select<AppProvider, (LoanType, LoanInput, LoanResult, LoanInput, LoanResult, int, SalaryResult)>(
+      (p) => (
+        p.activeLoanType,
+        p.homeLoanInput,
+        p.homeLoanResult,
+        p.carLoanInput,
+        p.carLoanResult,
+        p.loanSyncRevision,
+        p.salaryResult,
+      ),
+    );
     _syncFromDraftIfNeeded(provider);
     final isHome = provider.activeLoanType == LoanType.homeLoan;
     final input = isHome ? provider.homeLoanInput : provider.carLoanInput;
@@ -891,7 +903,9 @@ class _LoanTabState extends State<LoanTab> {
             title: 'loan_upfront_title'.tr(),
             subtitle: result.homeUpfrontCost!.firstTimeExemptApplied
                 ? 'loan_first_time_buyer'.tr()
-                : 'MOT + 0.5% + SRO Legal',
+                : (result.homeUpfrontCost!.firstTimePartialExemptApplied
+                    ? 'loan_partial_exempt_badge'.tr()
+                    : 'MOT + 0.5% + SRO Legal'),
             badgeText: formatRm(result.homeUpfrontCost!.totalCashNeeded,
                 decimals: 0),
             badgeColor: p.textDark,
@@ -899,16 +913,27 @@ class _LoanTabState extends State<LoanTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                TaxYearSegmentedToggle(
+                  label: 'salary_tax_year_label'.tr(),
+                  label2026: 'salary_ya2026'.tr(),
+                  label2027: 'salary_ya2027'.tr(),
+                  selectedYear: input.taxYear,
+                  onChanged: provider.setTaxYear,
+                ),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                   title: Text(
-                    'loan_first_time_buyer'.tr(),
+                    input.taxYear >= 2027
+                        ? 'loan_first_time_buyer_2027'.tr()
+                        : 'loan_first_time_buyer'.tr(),
                     style: const TextStyle(
                         fontSize: 12.5, fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(
-                    'loan_first_time_sub'.tr(),
+                    input.taxYear >= 2027
+                        ? 'loan_first_time_sub_2027'.tr()
+                        : 'loan_first_time_sub'.tr(),
                     style: const TextStyle(
                         fontSize: 10.5, color: AppColors.textMuted),
                   ),
@@ -962,7 +987,8 @@ class _LoanTabState extends State<LoanTab> {
                       ? 'loan_exempt_badge'.tr()
                       : formatRm(result.homeUpfrontCost!.motStampDuty,
                           decimals: 0),
-                  valueColor: result.homeUpfrontCost!.firstTimeExemptApplied
+                  valueColor: (result.homeUpfrontCost!.firstTimeExemptApplied ||
+                          result.homeUpfrontCost!.firstTimePartialExemptApplied)
                       ? AppColors.primary
                       : null,
                 ),
@@ -972,10 +998,29 @@ class _LoanTabState extends State<LoanTab> {
                       ? 'loan_exempt_badge'.tr()
                       : formatRm(result.homeUpfrontCost!.loanStampDuty,
                           decimals: 0),
-                  valueColor: result.homeUpfrontCost!.firstTimeExemptApplied
+                  valueColor: (result.homeUpfrontCost!.firstTimeExemptApplied ||
+                          result.homeUpfrontCost!.firstTimePartialExemptApplied)
                       ? AppColors.primary
                       : null,
                 ),
+                if (result.homeUpfrontCost!.firstTimePartialExemptApplied &&
+                    result.homeUpfrontCost!.stampDutySavedByFtb > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      'loan_ftb_saved'.tr(namedArgs: {
+                        'amt': formatRm(
+                          result.homeUpfrontCost!.stampDutySavedByFtb,
+                          decimals: 0,
+                        ),
+                      }),
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
                 KeyValueRow(
                   label: 'loan_spa_legal'.tr(),
                   value: formatRm(result.homeUpfrontCost!.spaLegalFee,
@@ -3263,6 +3308,28 @@ class _LoanTabState extends State<LoanTab> {
                           color: AppColors.warning,
                         ),
                       ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'loan_ev_incentive_note'.tr(),
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: p.textMuted,
+                          height: 1.25,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(
+                        'loan_jpj_crackdown_note'.tr(),
+                        style: const TextStyle(
+                          fontSize: 9.8,
+                          color: AppColors.warning,
+                          height: 1.25,
+                        ),
+                      ),
+                    ),
                   ],
                   Divider(height: 16, color: p.border),
                   Text(

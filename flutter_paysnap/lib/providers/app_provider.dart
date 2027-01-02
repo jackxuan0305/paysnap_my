@@ -295,8 +295,32 @@ class AppProvider extends ChangeNotifier {
   }
 
   void updateSalary(SalaryInput next) {
+    final yearChanged = next.taxYear != _salaryInput.taxYear;
     _salaryInput = next;
     _recomputeSalary();
+    if (yearChanged) {
+      final y = next.taxYear >= 2027 ? 2027 : 2026;
+      _homeLoanInput = _homeLoanInput.copyWith(taxYear: y);
+      _carLoanInput = _carLoanInput.copyWith(taxYear: y);
+      _homeLoanResult = PayCalculator.calculateLoan(_homeLoanInput);
+      _carLoanResult = PayCalculator.calculateLoan(_carLoanInput);
+    }
+    _scheduleDraftSave();
+    notifyListeners();
+  }
+
+  /// Switches the active Malaysia tax year (2026 or 2027) across Salary & Loans.
+  void setTaxYear(int year) {
+    final normalized = year >= 2027 ? 2027 : 2026;
+    if (_salaryInput.taxYear == normalized &&
+        _homeLoanInput.taxYear == normalized &&
+        _carLoanInput.taxYear == normalized) {
+      return;
+    }
+    _salaryInput = _salaryInput.copyWith(taxYear: normalized);
+    _homeLoanInput = _homeLoanInput.copyWith(taxYear: normalized);
+    _carLoanInput = _carLoanInput.copyWith(taxYear: normalized);
+    _recomputeAll();
     _scheduleDraftSave();
     notifyListeners();
   }
@@ -525,7 +549,11 @@ class AppProvider extends ChangeNotifier {
       ..writeln('Gross Salary: RM ${s.grossMonthly.toStringAsFixed(2)}/mo')
       ..writeln('Net Take-Home: RM ${s.netMonthly.toStringAsFixed(2)}/mo')
       ..writeln('  EPF (${s.epfEmployeeRatePct.toStringAsFixed(1)}%): -RM ${s.epfEmployee.toStringAsFixed(2)}')
-      ..writeln('  SOCSO: -RM ${s.socsoEmployee.toStringAsFixed(2)} | EIS: -RM ${s.eisEmployee.toStringAsFixed(2)}')
+      ..writeln('  SOCSO: -RM ${s.socsoEmployee.toStringAsFixed(2)} | EIS: -RM ${s.eisEmployee.toStringAsFixed(2)}');
+    if (s.lindung24JamEmployee > 0) {
+      b.writeln('  LINDUNG 24 Jam: -RM ${s.lindung24JamEmployee.toStringAsFixed(2)}');
+    }
+    b
       ..writeln('  Est. PCB: -RM ${s.pcbMonthly.toStringAsFixed(2)} (Eff ${s.effectiveTaxRatePct.toStringAsFixed(1)}%)')
       ..writeln('  Employer Bonus: +RM ${s.totalEmployerBonus.toStringAsFixed(2)}')
       ..writeln('----------------------------')

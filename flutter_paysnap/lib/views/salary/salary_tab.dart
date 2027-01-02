@@ -70,6 +70,8 @@ class _SalaryTabState extends State<SalaryTab> {
   bool _y26Life = false;
   bool _y26Sport = false;
   bool _y26Parent = false;
+  bool _y27Lindung = false;
+  bool _y27LindungApplied = false;
   double _pdyNeedsPct = 50;
   double _pdyWantsPct = 30;
   bool _resignMode = false;
@@ -278,7 +280,10 @@ class _SalaryTabState extends State<SalaryTab> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<AppProvider>();
+    final provider = context.read<AppProvider>();
+    context.select<AppProvider, (SalaryCalcMode, double, SalaryInput, SalaryResult, int)>(
+      (p) => (p.salaryMode, p.targetNetSalary, p.salaryInput, p.salaryResult, p.salarySyncRevision),
+    );
     _syncFromDraftIfNeeded(provider);
     final input = provider.salaryInput;
     final result = provider.salaryResult;
@@ -665,6 +670,12 @@ class _SalaryTabState extends State<SalaryTab> {
                           label: 'salary_eis'.tr(),
                           value: '-${formatRm(result.eisEmployee)}',
                         ),
+                        if (result.lindung24JamEmployee > 0)
+                          KeyValueRow(
+                            dotColor: AppColors.warning,
+                            label: 'salary_lindung'.tr(),
+                            value: '-${formatRm(result.lindung24JamEmployee)}',
+                          ),
                         KeyValueRow(
                           dotColor: AppColors.chartPcb,
                           label: 'salary_pcb'.tr(),
@@ -855,7 +866,9 @@ class _SalaryTabState extends State<SalaryTab> {
               if (input.epfScheme == EpfScheme.foreign2) ...[
                 const SizedBox(height: 6),
                 Text(
-                  'salary_epf_foreign2_note'.tr(),
+                  input.taxYear >= 2027
+                      ? 'salary_lindung_foreign_mandatory'.tr()
+                      : 'salary_epf_foreign2_note'.tr(),
                   style: const TextStyle(
                     fontSize: 10.5,
                     color: AppColors.textMuted,
@@ -905,6 +918,65 @@ class _SalaryTabState extends State<SalaryTab> {
                 ),
               ),
               const Divider(height: 14, color: AppColors.border),
+              TaxYearSegmentedToggle(
+                label: 'salary_tax_year_label'.tr(),
+                label2026: 'salary_ya2026'.tr(),
+                label2027: 'salary_ya2027'.tr(),
+                selectedYear: input.taxYear,
+                onChanged: provider.setTaxYear,
+              ),
+              if (!input.isAge60OrAbove) ...[
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(
+                    'salary_lindung_toggle'.tr(),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: p.textDark,
+                    ),
+                  ),
+                  subtitle: Text(
+                    input.epfScheme == EpfScheme.foreign2
+                        ? 'salary_lindung_sub_foreign'.tr()
+                        : 'salary_lindung_sub_local'.tr(),
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  activeTrackColor: AppColors.primary,
+                  value: (input.taxYear >= 2027 &&
+                          input.epfScheme == EpfScheme.foreign2)
+                      ? true
+                      : input.includeLindung24Jam,
+                  onChanged: (input.taxYear >= 2027 &&
+                          input.epfScheme == EpfScheme.foreign2)
+                      ? null
+                      : (v) {
+                          if (v && input.taxYear >= 2027 && _y27LindungApplied) {
+                            final reduced =
+                                (input.annualExtraTaxRelief - 150.0)
+                                    .clamp(0.0, double.infinity);
+                            _y27Lindung = false;
+                            _y27LindungApplied = false;
+                            _extraReliefCtrl.text =
+                                reduced > 0 ? reduced.toStringAsFixed(0) : '';
+                            provider.updateSalary(
+                              input.copyWith(
+                                includeLindung24Jam: true,
+                                annualExtraTaxRelief: reduced,
+                              ),
+                            );
+                            return;
+                          }
+                          provider.updateSalary(
+                            input.copyWith(includeLindung24Jam: v),
+                          );
+                        },
+                ),
+              ],
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
@@ -1109,9 +1181,12 @@ class _SalaryTabState extends State<SalaryTab> {
                 label: 'salary_extra_relief_label'.tr(),
                 controller: _extraReliefCtrl,
                 helperText: 'salary_extra_relief_hint'.tr(),
-                onChanged: (v) => provider.updateSalary(
-                  input.copyWith(annualExtraTaxRelief: v),
-                ),
+                onChanged: (v) {
+                  _y27LindungApplied = false;
+                  provider.updateSalary(
+                    input.copyWith(annualExtraTaxRelief: v),
+                  );
+                },
               ),
               const SizedBox(height: 10),
               () {
@@ -1159,18 +1234,27 @@ class _SalaryTabState extends State<SalaryTab> {
               }(),
               const SizedBox(height: 10),
               () {
+                final is2027 = input.taxYear >= 2027;
+                final showLindungChip =
+                    is2027 && input.epfScheme != EpfScheme.foreign2;
+                final lindungExtra =
+                    (showLindungChip && _y27Lindung && result.lindung24JamRelief <= 0)
+                        ? 150.0
+                        : 0.0;
                 final checkedTotal = (_y26Childcare ? 3000.0 : 0.0) +
                     (_y26Ld ? 10000.0 : 0.0) +
                     (_y26Vax ? 1000.0 : 0.0) +
                     (_y26Life ? 2500.0 : 0.0) +
                     (_y26Sport ? 1000.0 : 0.0) +
-                    (_y26Parent ? 8000.0 : 0.0);
+                    (_y26Parent ? 8000.0 : 0.0) +
+                    lindungExtra;
                 final baseCi =
                     result.annualChargeableIncome + input.annualExtraTaxRelief;
                 final rSav = PayCalculator.calculateReliefTaxSavings(
                   baseChargeableIncome: baseCi,
                   extraRelief: checkedTotal,
                   zakatRebateMyr: input.monthlyZakat * 12.0,
+                  taxYear: input.taxYear,
                 );
                 Widget chip(String lbl, bool val, ValueChanged<bool> onChg) =>
                     FilterChip(
@@ -1204,7 +1288,7 @@ class _SalaryTabState extends State<SalaryTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'salary_y26_hdr'.tr(),
+                        is2027 ? 'salary_y27_hdr'.tr() : 'salary_y26_hdr'.tr(),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -1222,14 +1306,40 @@ class _SalaryTabState extends State<SalaryTab> {
                               (v) => setState(() => _y26Ld = v)),
                           chip('salary_y26_vax'.tr(), _y26Vax,
                               (v) => setState(() => _y26Vax = v)),
-                          chip('salary_y26_life'.tr(), _y26Life,
+                          chip(
+                              is2027
+                                  ? 'salary_y27_life'.tr()
+                                  : 'salary_y26_life'.tr(),
+                              _y26Life,
                               (v) => setState(() => _y26Life = v)),
-                          chip('salary_y26_sport'.tr(), _y26Sport,
+                          chip(
+                              is2027
+                                  ? 'salary_y27_sport'.tr()
+                                  : 'salary_y26_sport'.tr(),
+                              _y26Sport,
                               (v) => setState(() => _y26Sport = v)),
-                          chip('salary_y26_parent'.tr(), _y26Parent,
+                          chip(
+                              is2027
+                                  ? 'salary_y27_parent'.tr()
+                                  : 'salary_y26_parent'.tr(),
+                              _y26Parent,
                               (v) => setState(() => _y26Parent = v)),
+                          if (showLindungChip)
+                            chip('salary_y27_lindung'.tr(), _y27Lindung,
+                                (v) => setState(() => _y27Lindung = v)),
                         ],
                       ),
+                      if (is2027) ...[
+                        const SizedBox(height: 5),
+                        Text(
+                          'salary_y27_extra_note'.tr(),
+                          style: TextStyle(
+                            fontSize: 9.8,
+                            color: p.textMuted,
+                            height: 1.25,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 6),
                       KeyValueRow(
                         label: 'salary_y26_tot'.tr(),
@@ -1265,6 +1375,7 @@ class _SalaryTabState extends State<SalaryTab> {
                                 shape: const StadiumBorder(),
                               ),
                               onPressed: () {
+                                _y27LindungApplied = lindungExtra > 0;
                                 _extraReliefCtrl.text =
                                     checkedTotal.toStringAsFixed(0);
                                 provider.updateSalary(
@@ -1960,6 +2071,17 @@ class _SalaryTabState extends State<SalaryTab> {
                             ),
                           ),
                         ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: Text(
+                          'salary_otg_mw_2027'.tr(),
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: p.textMuted,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
                     ],
                   );
                 }(),
@@ -2081,6 +2203,7 @@ class _SalaryTabState extends State<SalaryTab> {
             annualCompanyProfit: _sdnProfit,
             monthlyDirectorSalary: _sdnSalary,
             extraAnnualRelief: input.annualExtraTaxRelief,
+            taxYear: input.taxYear,
           );
           return KeyedSubtree(
             key: _kSdn,
@@ -2089,7 +2212,9 @@ class _SalaryTabState extends State<SalaryTab> {
             iconColor: AppColors.navy,
             iconBg: p.surfaceInput,
             title: 'salary_sdnbhd_title'.tr(),
-            subtitle: 'salary_sdnbhd_sub'.tr(),
+            subtitle: input.taxYear >= 2027
+                ? 'salary_sdnbhd_sub_2027'.tr()
+                : 'salary_sdnbhd_sub'.tr(),
             badgeText: '${sdn.effectiveCombinedTaxPct.toStringAsFixed(1)}%',
             badgeColor: p.textDark,
             child: Column(
@@ -2175,14 +2300,16 @@ class _SalaryTabState extends State<SalaryTab> {
         }(),
         const SizedBox(height: 10),
 
-        // Accordion 8: KWSP 2026 RIA & i-Saraan Check
+        // Accordion 8: KWSP 2026/2027 RIA & i-Saraan Check
         () {
+          final riaIs2027 = input.taxYear >= 2027;
           final ria = PayCalculator.calculateKwspRia(
             currentAge: _riaAge,
             currentEpfBalance: _riaBal,
             monthlyTotalEpf: result.epfAccountSplit.totalMonthlyEpf,
             voluntaryAnnual: _riaVol,
             dividendRatePct: _epfDividendRate,
+            taxYear: input.taxYear,
           );
           final tierLabel = switch (ria.tierReached) {
             KwspRiaTier.enhanced => 'salary_ria_tier_enhanced'.tr(),
@@ -2201,8 +2328,12 @@ class _SalaryTabState extends State<SalaryTab> {
             icon: Icons.savings_outlined,
             iconColor: AppColors.primary,
             iconBg: p.primaryLight,
-            title: 'salary_ria_title'.tr(),
-            subtitle: 'salary_ria_sub'.tr(),
+            title: riaIs2027
+                ? 'salary_ria_title_2027'.tr()
+                : 'salary_ria_title'.tr(),
+            subtitle: riaIs2027
+                ? 'salary_ria_sub_2027'.tr()
+                : 'salary_ria_sub'.tr(),
             badgeText: ria.isOnTrack2026 ? 'OK' : formatRm(ria.gapAtAge2026.abs(), decimals: 0),
             badgeColor: ria.isOnTrack2026 ? AppColors.primary : AppColors.warning,
             child: Column(
@@ -2239,7 +2370,10 @@ class _SalaryTabState extends State<SalaryTab> {
                 ),
                 const SizedBox(height: 8),
                 KeyValueRow(
-                  label: 'salary_ria_bench'.tr(namedArgs: {'age': '$_riaAge'}),
+                  label: (riaIs2027
+                          ? 'salary_ria_bench_2027'
+                          : 'salary_ria_bench')
+                      .tr(namedArgs: {'age': '$_riaAge'}),
                   value: formatRm(ria.ageBenchmark2026, decimals: 0),
                 ),
                 KeyValueRow(
@@ -2335,6 +2469,17 @@ class _SalaryTabState extends State<SalaryTab> {
                         : AppColors.primary,
                   ),
                 ),
+                if (riaIs2027) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    'salary_ria_excess_2027'.tr(),
+                    style: TextStyle(
+                      fontSize: 9.8,
+                      color: p.textMuted,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
                 if (ria.iSaraanMatchAnnual > 0) ...[
                   const SizedBox(height: 6),
                   Container(
@@ -2441,6 +2586,7 @@ class _SalaryTabState extends State<SalaryTab> {
             extraReliefs: input.annualExtraTaxRelief,
             maritalStatus: input.maritalStatus,
             childrenCount: input.childrenCount,
+            taxYear: input.taxYear,
           );
           return KeyedSubtree(
             key: _kCp,
@@ -2815,6 +2961,7 @@ class _SalaryTabState extends State<SalaryTab> {
             yourExtraRelief: input.annualExtraTaxRelief,
             prsContribution: _jtPrs,
             sspnContribution: _jtSspn,
+            taxYear: input.taxYear,
           );
           final sepWins = jt.separateSavings >= 0;
           return KeyedSubtree(

@@ -37,6 +37,8 @@ class DraftStorage {
         'monthlyZakat': s.monthlyZakat,
         'annualExtraTaxRelief': s.annualExtraTaxRelief,
         'isTaxResident': s.isTaxResident,
+        'taxYear': s.taxYear,
+        'includeLindung24Jam': s.includeLindung24Jam,
       };
 
   static SalaryInput salaryFromJson(Map<String, dynamic> m) => SalaryInput(
@@ -55,6 +57,8 @@ class DraftStorage {
         monthlyZakat: _dbl(m['monthlyZakat'], 0),
         annualExtraTaxRelief: _dbl(m['annualExtraTaxRelief'], 0),
         isTaxResident: m['isTaxResident'] != false,
+        taxYear: _int(m['taxYear'], 2026) >= 2027 ? 2027 : 2026,
+        includeLindung24Jam: m['includeLindung24Jam'] == true,
       );
 
   static Map<String, dynamic> dsrToJson(DsrInput d) => {
@@ -99,6 +103,7 @@ class DraftStorage {
         'isFirstTimeHomeBuyer': l.isFirstTimeHomeBuyer,
         'isSubsale': l.isSubsale,
         'isNonCitizenBuyer': l.isNonCitizenBuyer,
+        'taxYear': l.taxYear,
         'price': l.price,
         'downPaymentMode': l.downPaymentMode.name,
         'downPaymentValue': l.downPaymentValue,
@@ -124,6 +129,7 @@ class DraftStorage {
         isFirstTimeHomeBuyer: m['isFirstTimeHomeBuyer'] == true,
         isSubsale: m['isSubsale'] == true,
         isNonCitizenBuyer: m['isNonCitizenBuyer'] == true,
+        taxYear: _int(m['taxYear'], 2026) >= 2027 ? 2027 : 2026,
         price: _dbl(
             m['price'], fallbackType == LoanType.homeLoan ? 500000 : 90000),
         downPaymentMode: _enumByName(DownPaymentMode.values,

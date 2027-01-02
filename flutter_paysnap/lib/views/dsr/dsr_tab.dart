@@ -111,7 +111,9 @@ class _DsrTabState extends State<DsrTab> {
     _cbCapCtrl = TextEditingController(text: '30');
     _cbCardsCtrl = TextEditingController(text: '2');
     _ccLimitCtrl = TextEditingController(text: '10000');
-    _lastSyncRevision = context.read<AppProvider>().dsrSyncRevision;
+    final provider = context.read<AppProvider>();
+    _lastSyncRevision = provider.dsrSyncRevision;
+    _showSyncedBadge = provider.dsrSyncedFromSalary;
   }
 
   static String _nz(double v) => v > 0 ? v.toStringAsFixed(0) : '';
@@ -170,7 +172,10 @@ class _DsrTabState extends State<DsrTab> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<AppProvider>();
+    final provider = context.read<AppProvider>();
+    context.select<AppProvider, (DsrInput, DsrResult, int, bool, SalaryResult)>(
+      (p) => (p.dsrInput, p.dsrResult, p.dsrSyncRevision, p.dsrSyncedFromSalary, p.salaryResult),
+    );
     _syncControllersIfNeeded(provider);
     final input = provider.dsrInput;
     final res = provider.dsrResult;

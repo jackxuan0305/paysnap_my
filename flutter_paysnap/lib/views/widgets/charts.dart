@@ -38,9 +38,11 @@ class DonutChart extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          CustomPaint(
-            size: Size.square(size),
-            painter: _DonutPainter(slices: slices),
+          RepaintBoundary(
+            child: CustomPaint(
+              size: Size.square(size),
+              painter: _DonutPainter(slices: slices),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(22),
@@ -121,8 +123,16 @@ class _DonutPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _DonutPainter oldDelegate) =>
-      oldDelegate.slices != slices;
+  bool shouldRepaint(covariant _DonutPainter oldDelegate) {
+    if (oldDelegate.slices.length != slices.length) return true;
+    for (int i = 0; i < slices.length; i++) {
+      if (oldDelegate.slices[i].value != slices[i].value ||
+          oldDelegate.slices[i].color != slices[i].color) {
+        return true;
+      }
+    }
+    return false;
+  }
 }
 
 /// Semi-circle Gauge Chart for DSR Risk Indicator (<=30% Green, 31-60% Amber, >60% Red).
@@ -149,9 +159,12 @@ class SemiCircleGaugeChart extends StatelessWidget {
           child: Stack(
             alignment: Alignment.bottomCenter,
             children: [
-              CustomPaint(
-                size: const Size(260, 142),
-                painter: _GaugePainter(dsrPct: dsrPct, statusColor: statusColor),
+              RepaintBoundary(
+                child: CustomPaint(
+                  size: const Size(260, 142),
+                  painter:
+                      _GaugePainter(dsrPct: dsrPct, statusColor: statusColor),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(44, 0, 44, 14),

@@ -327,20 +327,21 @@ class _CompareTabState extends State<CompareTab> {
   }
 
   Future<void> _exportPdf(AppProvider provider) async {
-    final billing = context.read<BillingService>();
-    if (!billing.isPro && !provider.hasOneTimeExportPass) {
-      final outcome = await showUnlockSheet(
-        context,
-        reason: UnlockReason.pdfExport,
-      );
-      if (outcome == UnlockOutcome.cancelled || !mounted) return;
-      if (outcome == UnlockOutcome.watchedAd) {
-        provider.grantOneTimeExportPass();
-      }
-    }
-
+    if (_exporting) return;
     setState(() => _exporting = true);
     try {
+      final billing = context.read<BillingService>();
+      if (!billing.isPro && !provider.hasOneTimeExportPass) {
+        final outcome = await showUnlockSheet(
+          context,
+          reason: UnlockReason.pdfExport,
+        );
+        if (outcome == UnlockOutcome.cancelled || !mounted) return;
+        if (outcome == UnlockOutcome.watchedAd) {
+          provider.grantOneTimeExportPass();
+        }
+      }
+
       final file = await _pdfService.exportSummaryPdf(
         salary: provider.salaryResult,
         dsr: provider.dsrResult,
@@ -387,6 +388,7 @@ class _CompareTabState extends State<CompareTab> {
   }
 
   Future<void> _shareSummaryImage(AppProvider provider) async {
+    if (_sharingImage) return;
     setState(() => _sharingImage = true);
     OverlayEntry? offscreenEntry;
     try {
@@ -494,6 +496,7 @@ class _CompareTabState extends State<CompareTab> {
   }
 
   Future<void> _restorePurchase() async {
+    if (_restoring) return;
     setState(() => _restoring = true);
     try {
       final ok = await context.read<BillingService>().restorePurchases();
@@ -604,9 +607,36 @@ class _CompareTabState extends State<CompareTab> {
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
-    final provider = context.watch<AppProvider>();
-    final billing = context.watch<BillingService>();
-    final scenarios = provider.scenarios;
+    final provider = context.read<AppProvider>();
+    final billing = context.read<BillingService>();
+    final scenarios = context.select<
+        AppProvider,
+        (
+          List<SavedScenario>,
+          SalaryResult,
+          DsrResult,
+          LoanResult,
+          LoanResult,
+          LoanResult,
+          DateTime?,
+          bool,
+          bool,
+        )>(
+      (ap) => (
+        ap.scenarios,
+        ap.salaryResult,
+        ap.dsrResult,
+        ap.homeLoanResult,
+        ap.carLoanResult,
+        ap.activeLoanResult,
+        ap.adFreeUntil,
+        ap.hasOneTimeExportPass,
+        ap.salaryInput.isTaxResident,
+      ),
+    ).$1;
+    context.select<BillingService, (bool, String)>(
+      (b) => (b.isPro, b.lifetimePriceLabel),
+    );
 
     _selectedIds.removeWhere((id) => !scenarios.any((s) => s.id == id));
     final pair = _selectedIds.length == 2
@@ -1695,6 +1725,15 @@ class _CompareTabState extends State<CompareTab> {
                 KeyValueRow(
                   label: 'cmp_med_buf'.tr(),
                   value: formatRm(med.recommendedDeductibleFund, decimals: 0),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'cmp_med_2027_note'.tr(),
+                  style: TextStyle(
+                    fontSize: 9.8,
+                    color: p.textMuted,
+                    height: 1.25,
+                  ),
                 ),
               ],
             ),

@@ -179,6 +179,68 @@ void main() {
       expect(provider.hasOneTimeExportPass, isTrue);
       provider.dispose();
     });
+
+    test('NaN/Infinity secondary params return finite results safely', () {
+      final dsr = PayCalculator.calculateDsr(
+        const DsrInput(netMonthlyIncome: 5000, maxDsrThresholdPct: double.nan),
+      );
+      expect(dsr.remainingCapacityMonthly.isFinite, isTrue);
+      expect(dsr.estimatedMaxHomeLoan.isFinite, isTrue);
+
+      final yld = PayCalculator.calculateRentalYield(
+        propertyPrice: 500000,
+        monthlyMortgage: 2000,
+        monthlyRent: 2500,
+        vacancyMonthsPerYear: double.nan,
+        annualRepairPctOfRent: double.nan,
+        agentMonthsPerYear: double.nan,
+      );
+      expect(yld.netYieldPct.isFinite, isTrue);
+      expect(yld.monthlyNetCashFlow.isFinite, isTrue);
+
+      final refi = PayCalculator.calculateRefinanceEnhanced(
+        principal: 400000,
+        currentMonthly: 2100,
+        tenureYears: 30,
+        newRatePct: 3.5,
+        closingCosts: 5000,
+        lockInPenaltyPct: double.nan,
+      );
+      expect(refi.totalUpfrontCosts.isFinite, isTrue);
+      expect(refi.lockInPenaltyAmount, 0.0);
+
+      final ptptn = PayCalculator.calculatePtptnDecision(
+        balance: 30000,
+        remainingYears: 15,
+        discountPct: double.nan,
+      );
+      expect(ptptn.settlementToday.isFinite, isTrue);
+      expect(ptptn.discountSaved, 0.0);
+
+      final ret = PayCalculator.calculateRetirementRunway(
+        startingBalance: 500000,
+        initialMonthlySpend: 2500,
+        inflationPct: double.nan,
+        postRetireReturnPct: double.infinity,
+      );
+      expect(ret.yearsLasted.isFinite, isTrue);
+      expect(ret.yearsLasted, greaterThan(10));
+
+      final stamp = PayCalculator.calculateTenancyStampDuty(
+        monthlyRent: 1e308,
+        tenureYears: 2,
+      );
+      expect(stamp.totalDuty.isFinite, isTrue);
+
+      final stampHuge = PayCalculator.calculateTenancyStampDuty(
+        monthlyRent: 1e25,
+        tenureYears: 2,
+      );
+      expect(stampHuge.totalDuty, 0.0);
+
+      final evHuge = PayCalculator.calculateEvRoadTax2026(motorKw: 1e25);
+      expect(evHuge.annualRoadTax.isFinite, isTrue);
+    });
   });
 
   group('Untested widget & Stitch modal flows at 360px', () {
