@@ -438,7 +438,7 @@ class _CompareTabState extends State<CompareTab> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('compare_export_failed'.tr(namedArgs: {
-                'err': 'Unable to render summary card',
+                'err': 'compare_render_card_err'.tr(),
               })),
               backgroundColor: AppColors.danger,
             ),
@@ -915,8 +915,13 @@ class _CompareTabState extends State<CompareTab> {
                       ),
                       subtitle: Text(
                         s.kind == ScenarioKind.salary
-                            ? '${formatRm(s.primaryValue)} net/mo'
-                            : '${formatRm(s.primaryValue)}/mo • Int ${formatRm(s.secondaryValue, decimals: 0)}',
+                            ? 'compare_sub_salary'.tr(namedArgs: {
+                                'net': formatRm(s.primaryValue),
+                              })
+                            : 'compare_sub_loan'.tr(namedArgs: {
+                                'mo': formatRm(s.primaryValue),
+                                'int': formatRm(s.secondaryValue, decimals: 0),
+                              }),
                         style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.textMuted,
@@ -1179,7 +1184,9 @@ class _CompareTabState extends State<CompareTab> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${formatRm(a.effectiveHourlyRate)}/hr',
+                              'unit_per_hour'.tr(namedArgs: {
+                                'amt': formatRm(a.effectiveHourlyRate),
+                              }),
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
@@ -1233,7 +1240,9 @@ class _CompareTabState extends State<CompareTab> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${formatRm(b.effectiveHourlyRate)}/hr',
+                              'unit_per_hour'.tr(namedArgs: {
+                                'amt': formatRm(b.effectiveHourlyRate),
+                              }),
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
@@ -1936,7 +1945,9 @@ class _CompareTabState extends State<CompareTab> {
                 ),
                 KeyValueRow(
                   label: 'cmp_etf_r72'.tr(),
-                  value: '${etf.ruleOf72DoublingYears.toStringAsFixed(1)} yrs',
+                  value: 'unit_years_short'.tr(namedArgs: {
+                    'val': etf.ruleOf72DoublingYears.toStringAsFixed(1),
+                  }),
                   bold: true,
                 ),
                 if (etf.exceedsUsEstateTax60k)
@@ -2514,7 +2525,9 @@ class _SideBySideCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '${diff >= 0 ? '+' : ''}${formatRm(diff)}/mo',
+                'unit_per_month'.tr(namedArgs: {
+                  'amt': '${diff >= 0 ? '+' : ''}${formatRm(diff)}',
+                }),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,

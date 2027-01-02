@@ -413,7 +413,9 @@ class _DsrTabState extends State<DsrTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${'dsr_ndi_title'.tr()}: ${formatRm(ndi, decimals: 0)}/mo',
+                        '${'dsr_ndi_title'.tr()}: ${'unit_per_month'.tr(namedArgs: {
+                          'amt': formatRm(ndi, decimals: 0),
+                        })}',
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
@@ -604,7 +606,7 @@ class _DsrTabState extends State<DsrTab> {
           subtitle: 'dsr_joint_sub'.tr(),
           badgeText: input.isJointApplication
               ? '+${formatRm(res.spouseNetIncome, decimals: 0)}'
-              : 'Off',
+              : 'dsr_joint_off'.tr(),
           badgeColor:
               input.isJointApplication ? AppColors.primary : p.textMuted,
           badgeBgColor:

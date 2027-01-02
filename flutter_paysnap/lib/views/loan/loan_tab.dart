@@ -1916,7 +1916,7 @@ class _LoanTabState extends State<LoanTab> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Bundled MRTA',
+                                'loan_mrta_card_bundled'.tr(),
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
@@ -1973,7 +1973,7 @@ class _LoanTabState extends State<LoanTab> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Unbundled + MLTA',
+                                'loan_mrta_card_unbundled'.tr(),
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
@@ -2875,7 +2875,9 @@ class _LoanTabState extends State<LoanTab> {
                   label: 'loan_car_price_months'.tr(namedArgs: {
                     'max': formatRm(carCheck.recommendedMaxCarPrice, decimals: 0),
                   }),
-                  value: '${carCheck.priceInSalaryMonths.toStringAsFixed(1)} mos',
+                  value: 'unit_months_short'.tr(namedArgs: {
+                    'val': carCheck.priceInSalaryMonths.toStringAsFixed(1),
+                  }),
                   valueColor: carCheck.passes12MonthRule
                       ? AppColors.primary
                       : AppColors.warning,
