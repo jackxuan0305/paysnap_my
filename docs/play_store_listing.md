@@ -1,4 +1,4 @@
-# PaySnap MY — Google Play 上架资料与合规填写对照表
+# GajiMate — Google Play 上架资料与合规填写对照表
 
 > Package: `com.jxdigital.paysnap` | 版本: `1.0.0+1` | 默认商店语言建议: `en-GB` 或 `en-US` | 分类: **财务 (Finance)** | 免费含广告 + 一次性内购 (`MYR 9.90`)
 
@@ -9,12 +9,12 @@
 ### 1.1 English (`en-GB` / `en-US`)
 
 - **App name (≤30 chars)**（29 字符）:
-  `PaySnap MY: Salary & DSR Calc`
+  `GajiMate: Salary & DSR Calc`
 - **Short description (≤80 chars)**（76 字符）:
   `Offline MY salary, EPF/SOCSO/EIS/PCB, bank DSR, home & car loan calculators.`
 - **Full description (≤4000 chars)**:
 ```text
-PaySnap MY is a 100% offline, zero-login personal finance calculator built for Malaysia. Calculate your real take-home pay, bank DSR eligibility, home & car loan costs, and investment drag instantly on your phone — with zero developer servers and no account required.
+GajiMate is a 100% offline, zero-login personal finance calculator built for Malaysia. Calculate your real take-home pay, bank DSR eligibility, home & car loan costs, and investment drag instantly on your phone — with zero developer servers and no account required.
 
 KEY FEATURES (35+ Local Tools)
 
@@ -53,7 +53,7 @@ PRIVACY FIRST
 • Optional one-time Lifetime PRO (MYR 9.90) removes all ads and unlocks unlimited PDF exports & comparisons — zero subscription
 
 DISCLAIMER
-PaySnap MY is an independent personal finance estimator and is not affiliated with or endorsed by KWSP (EPF), PERKESO (SOCSO/EIS), LHDN (HASiL), Bank Negara Malaysia, or any commercial bank. Figures are for planning purposes only and should be verified with your HR department, LHDN, lawyer, or bank.
+GajiMate is an independent personal finance estimator and is not affiliated with or endorsed by KWSP (EPF), PERKESO (SOCSO/EIS), LHDN (HASiL), Bank Negara Malaysia, or any commercial bank. Figures are for planning purposes only and should be verified with your HR department, LHDN, lawyer, or bank.
 ```
 
 ---
@@ -61,12 +61,12 @@ PaySnap MY is an independent personal finance estimator and is not affiliated wi
 ### 1.2 Bahasa Melayu (`ms`)
 
 - **App name (≤30 chars)**（30 字符）:
-  `PaySnap MY: Gaji, DSR & Pinjam`
+  `GajiMate: Gaji, DSR & Pinjam`
 - **Short description (≤80 chars)**（77 字符）:
   `Kalkulator gaji bersih, KWSP/PERKESO/PCB, DSR bank & pinjaman luar talian MY.`
 - **Full description (≤4000 chars)**:
 ```text
-PaySnap MY ialah kalkulator kewangan peribadi 100% luar talian tanpa log masuk yang dibina khas untuk rakyat Malaysia. Kira gaji bersih sebenar, kelayakan DSR bank, kos pinjaman rumah & kereta serta perbandingan pelaburan terus di telefon anda — tanpa pelayan pembangun dan tanpa akaun.
+GajiMate ialah kalkulator kewangan peribadi 100% luar talian tanpa log masuk yang dibina khas untuk rakyat Malaysia. Kira gaji bersih sebenar, kelayakan DSR bank, kos pinjaman rumah & kereta serta perbandingan pelaburan terus di telefon anda — tanpa pelayan pembangun dan tanpa akaun.
 
 CIRI UTAMA (35+ Alat Tempatan)
 
@@ -101,7 +101,7 @@ PRIVASI & LANGGANAN
 • Naik taraf pilihan PRO Seumur Hidup (RM 9.90 sekali bayar) membuang semua iklan serta membuka eksport PDF & perbandingan tanpa had
 
 PENAFIAN
-PaySnap MY ialah alat anggaran bebas dan tidak bersekutu dengan KWSP, PERKESO, LHDN, Bank Negara Malaysia atau mana-mana bank.
+GajiMate ialah alat anggaran bebas dan tidak bersekutu dengan KWSP, PERKESO, LHDN, Bank Negara Malaysia atau mana-mana bank.
 ```
 
 ---
@@ -109,12 +109,12 @@ PaySnap MY ialah alat anggaran bebas dan tidak bersekutu dengan KWSP, PERKESO, L
 ### 1.3 简体中文 (`zh-CN`)
 
 - **App name (≤30 chars)**（25 字符）:
-  `PaySnap MY - 薪资 DSR 房车贷计算`
+  `GajiMate - 薪资 DSR 房车贷计算`
 - **Short description (≤80 chars)**（47 字符）:
   `100% 离线大马实领薪资、EPF/SOCSO/EIS/PCB、银行 DSR 与房车贷计算器。`
 - **Full description (≤4000 chars)**:
 ```text
-PaySnap MY 是一款专为马来西亚打造的 100% 离线、免登录个人财务计算器。所有薪资、税务、银行 DSR 与贷款测算均在手机本地完成，无需注册账号，不上传任何财务数据到开发者服务器。
+GajiMate 是一款专为马来西亚打造的 100% 离线、免登录个人财务计算器。所有薪资、税务、银行 DSR 与贷款测算均在手机本地完成，无需注册账号，不上传任何财务数据到开发者服务器。
 
 核心功能（35+ 本地工具）
 
@@ -151,7 +151,7 @@ PaySnap MY 是一款专为马来西亚打造的 100% 离线、免登录个人财
 • 可选一次性买断 Lifetime PRO（MYR 9.90），永久去除所有广告并解锁无限 PDF 导出与方案对比
 
 免责声明
-PaySnap MY 为独立个人财务估算工具，与 KWSP (EPF)、PERKESO (SOCSO/EIS)、LHDN (HASiL)、马来西亚国家银行或任何商业银行无隶属关系。结果仅供参考，请以雇主 HR、官方机构或银行最终核定为准。
+GajiMate 为独立个人财务估算工具，与 KWSP (EPF)、PERKESO (SOCSO/EIS)、LHDN (HASiL)、马来西亚国家银行或任何商业银行无隶属关系。结果仅供参考，请以雇主 HR、官方机构或银行最终核定为准。
 ```
 
 ---
@@ -159,11 +159,11 @@ PaySnap MY 为独立个人财务估算工具，与 KWSP (EPF)、PERKESO (SOCSO/E
 ## 2. 首版更新日志（Release Notes v1.0.0）
 
 - **en-GB / en-US**:
-  `Initial release of PaySnap MY: 35+ offline Malaysia salary, YA 2026 tax, bank DSR, home/car loan & investment calculators in EN/BM/ZH, with PDF/CSV export, local JSON backup, and optional Lifetime PRO.`
+  `Initial release of GajiMate: 35+ offline Malaysia salary, YA 2026 tax, bank DSR, home/car loan & investment calculators in EN/BM/ZH, with PDF/CSV export, local JSON backup, and optional Lifetime PRO.`
 - **ms**:
-  `Keluaran pertama PaySnap MY: 35+ kalkulator gaji bersih, cukai YA 2026, DSR bank, pinjaman rumah/kereta & pelaburan luar talian dalam EN/BM/ZH, lengkap dengan eksport PDF/CSV dan sandaran JSON.`
+  `Keluaran pertama GajiMate: 35+ kalkulator gaji bersih, cukai YA 2026, DSR bank, pinjaman rumah/kereta & pelaburan luar talian dalam EN/BM/ZH, lengkap dengan eksport PDF/CSV dan sandaran JSON.`
 - **zh-CN**:
-  `PaySnap MY 首个正式版本：内置 35+ 大马离线薪资、YA 2026 税务、银行 DSR、房车贷与投资测算工具，支持中英马三语、PDF/CSV 导出、本地 JSON 备份与可选终生 PRO 去广告。`
+  `GajiMate 首个正式版本：内置 35+ 大马离线薪资、YA 2026 税务、银行 DSR、房车贷与投资测算工具，支持中英马三语、PDF/CSV 导出、本地 JSON 备份与可选终生 PRO 去广告。`
 
 ---
 

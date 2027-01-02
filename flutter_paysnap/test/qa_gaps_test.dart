@@ -85,7 +85,7 @@ void main() {
         () {
       final p = AppProvider();
       final text = p.buildTextSummary();
-      expect(text, contains('PaySnap MY'));
+      expect(text, contains('GajiMate'));
       expect(text, contains('Gross Salary: RM '));
       expect(text, contains('Net Take-Home: RM '));
       expect(text, contains('DSR Score:'));

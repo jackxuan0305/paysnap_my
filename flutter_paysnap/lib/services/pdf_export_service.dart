@@ -247,7 +247,7 @@ class PdfExportService {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     pw.Text(
-                      'PaySnap MY',
+                      'GajiMate',
                       style: pw.TextStyle(
                         color: PdfColors.white,
                         fontSize: 17,
@@ -720,7 +720,7 @@ class PdfExportService {
 
     final dir = await getTemporaryDirectory();
     final filename =
-        'PaySnap_MY_Summary_${nowStr}_${DateTime.now().millisecondsSinceEpoch}.pdf';
+        'GajiMate_Summary_${nowStr}_${DateTime.now().millisecondsSinceEpoch}.pdf';
     final file = File(p.join(dir.path, filename));
     await file.writeAsBytes(await pdf.save());
     return file;

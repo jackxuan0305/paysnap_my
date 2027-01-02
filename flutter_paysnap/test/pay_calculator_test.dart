@@ -1181,7 +1181,7 @@ void main() {
       final backup = p1.exportBackupJson();
       final textSummary = p1.buildTextSummary();
       expect(textSummary, contains('8888.00'));
-      expect(textSummary, contains('PaySnap MY'));
+      expect(textSummary, contains('GajiMate'));
 
       final p2 = AppProvider();
       expect(await p2.importBackupJson('not json'), false);

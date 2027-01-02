@@ -94,7 +94,7 @@ void main() {
     await tester.pumpWidget(_buildTestApp(home: const SplashScreen()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('PaySnap MY'), findsOneWidget);
+    expect(find.text('GajiMate'), findsOneWidget);
     _assertNoFlutterError(tester, 'splash visible');
 
     // Wait past splash timer (1150ms) + fade transition (350ms)

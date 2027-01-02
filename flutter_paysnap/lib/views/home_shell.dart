@@ -85,7 +85,7 @@ class _HomeShellState extends State<HomeShell> {
       final file = File(
         p.join(
           dir.path,
-          'PaySnap_Backup_${DateTime.now().millisecondsSinceEpoch}.json',
+          'GajiMate_Backup_${DateTime.now().millisecondsSinceEpoch}.json',
         ),
       );
       await file.writeAsString(jsonStr);
@@ -96,7 +96,7 @@ class _HomeShellState extends State<HomeShell> {
           : const Rect.fromLTWH(0, 0, 1, 1);
       await Share.shareXFiles(
         [XFile(file.path)],
-        subject: 'PaySnap MY Local Backup',
+        subject: 'GajiMate Local Backup',
         sharePositionOrigin: origin,
       );
     } catch (_) {

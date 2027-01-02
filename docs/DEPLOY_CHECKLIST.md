@@ -1,4 +1,4 @@
-# PaySnap MY — Google Play 上线检查清单（零后端版）
+# GajiMate — Google Play 上线检查清单（零后端版）
 
 > 包名：`com.jxdigital.paysnap`（版本 `1.0.0+1`）  
 > 架构：纯本地离线运算（零自建服务器、免登录）。
@@ -12,7 +12,7 @@
 
 ## 2. 替换测试 ID 与正式签名
 1. 配置正式上传签名文件 `flutter_paysnap/android/key.properties`（[build.gradle.kts](file:///C:/work/vue/paysnap_my/flutter_paysnap/android/app/build.gradle.kts) 已配置缺少 `key.properties` 时拒绝构建 `.aab`）。
-2. 在 **Google AdMob** 创建 PaySnap MY 应用与广告单元：
+2. 在 **Google AdMob** 创建 GajiMate 应用与广告单元：
    - 替换 `flutter_paysnap/android/app/src/main/AndroidManifest.xml` 中的测试 App ID（`ca-app-pub-3940256099942544~3347511713`）。
    - iOS 同步替换 `flutter_paysnap/ios/Runner/Info.plist` 中的 `GADApplicationIdentifier`。
 3. 在 **RevenueCat** 创建项目与 `pro` entitlement（Lifetime RM 9.90 一次性买断）。

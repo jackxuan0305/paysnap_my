@@ -1,7 +1,7 @@
-# PaySnap MY — ASO Launch Copy (Malaysia)
+# GajiMate — ASO Launch Copy (Malaysia)
 
 ## App Title (≤ 30 chars)
-`PaySnap MY: Salary, DSR & Loan` *(30 chars)*
+`GajiMate: Salary, DSR & Loan` *(30 chars)*
 
 ## Short Description (≤ 80 chars)
 `Offline Malaysia EPF/SOCSO/PCB, DSR check, 2026 car loan EIR & mortgage tool.` *(77 chars)*

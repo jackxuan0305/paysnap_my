@@ -1495,7 +1495,7 @@ class _SalaryTabState extends State<SalaryTab> {
                   child: OutlinedButton.icon(
                     onPressed: () {
                       final plan =
-                          'PaySnap MY Payday Plan (${formatRm(bkt.netMonthly, decimals: 0)}/mo)\n'
+                          'GajiMate Payday Plan (${formatRm(bkt.netMonthly, decimals: 0)}/mo)\n'
                           '- ${'salary_pdy_needs'.tr()} (${_pdyNeedsPct.toStringAsFixed(0)}%): ${formatRm(bkt.needsAmt, decimals: 0)}\n'
                           '- ${'salary_pdy_wants'.tr()} (${_pdyWantsPct.toStringAsFixed(0)}%): ${formatRm(bkt.wantsAmt, decimals: 0)}\n'
                           '- ${'salary_pdy_save'.tr()} (${savePct.toStringAsFixed(0)}%): ${formatRm(bkt.savingsAmt, decimals: 0)}';

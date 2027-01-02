@@ -51,7 +51,7 @@ try {
     $dartDefines += "--dart-define=SPEAKSPM_STORE_URL=$SpeakSpmStoreUrl"
   }
 
-  Write-Host "Building signed production AAB for PaySnap MY..." -ForegroundColor Cyan
+  Write-Host "Building signed production AAB for GajiMate..." -ForegroundColor Cyan
   $env:ORG_GRADLE_PROJECT_admobAppId = $AdmobAppId
 
   & flutter build appbundle --release @dartDefines

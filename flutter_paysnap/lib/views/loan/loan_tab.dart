@@ -278,7 +278,7 @@ class _LoanTabState extends State<LoanTab> {
       final file = File(
         p.join(
           dir.path,
-          'PaySnap_Amortization_${result.tenureYears}yrs_${DateTime.now().millisecondsSinceEpoch}.csv',
+          'GajiMate_Amortization_${result.tenureYears}yrs_${DateTime.now().millisecondsSinceEpoch}.csv',
         ),
       );
       await file.writeAsString(csv);
@@ -289,7 +289,7 @@ class _LoanTabState extends State<LoanTab> {
           : const Rect.fromLTWH(0, 0, 1, 1);
       await Share.shareXFiles(
         [XFile(file.path)],
-        subject: 'PaySnap MY Amortization Schedule',
+        subject: 'GajiMate Amortization Schedule',
         sharePositionOrigin: origin,
       );
       if (mounted) {

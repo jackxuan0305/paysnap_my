@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class AppConfig {
-  static const String appName = 'PaySnap MY';
+  static const String appName = 'GajiMate';
   static const String packageName = 'com.jxdigital.paysnap';
   static const String appVersion = '1.0.0';
 

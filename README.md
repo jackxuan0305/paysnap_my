@@ -1,4 +1,4 @@
-# PaySnap MY
+# GajiMate
 
 Offline Malaysia **Net Salary (EPF/SOCSO/EIS/PCB)**, **Bank DSR Check**, and **Home/Car Loan** calculator — zero backend, clean Navy + Emerald UI, natural monetization (Banner + Rewarded Ad PDF Export + one-time Lifetime PRO).
 

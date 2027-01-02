@@ -392,7 +392,7 @@ class AppProvider extends ChangeNotifier {
   /// Exports current calculator drafts & saved scenarios as a local JSON backup string.
   String exportBackupJson() {
     return const JsonEncoder.withIndent('  ').convert({
-      'app': 'PaySnap MY',
+      'app': 'GajiMate',
       'version': 1,
       'exportedAt': DateTime.now().toIso8601String(),
       'draft': _buildDraftSnapshot(),
@@ -544,7 +544,7 @@ class AppProvider extends ChangeNotifier {
     final h = _homeLoanResult;
     final c = _carLoanResult;
     final b = StringBuffer()
-      ..writeln('PaySnap MY — Summary (100% Offline)')
+      ..writeln('GajiMate — Summary (100% Offline)')
       ..writeln('----------------------------')
       ..writeln('Gross Salary: RM ${s.grossMonthly.toStringAsFixed(2)}/mo')
       ..writeln('Net Take-Home: RM ${s.netMonthly.toStringAsFixed(2)}/mo')
@@ -563,7 +563,7 @@ class AppProvider extends ChangeNotifier {
       ..writeln('----------------------------')
       ..writeln('Home Loan (${h.annualRatePct.toStringAsFixed(2)}%, ${h.tenureYears}y): RM ${h.monthlyPayment.toStringAsFixed(2)}/mo')
       ..writeln('Car Loan (${c.annualRatePct.toStringAsFixed(2)}%, ${c.tenureYears}y): RM ${c.monthlyPayment.toStringAsFixed(2)}/mo (EIR ${c.effectiveInterestRatePct.toStringAsFixed(2)}%)')
-      ..writeln('Calculated locally with PaySnap MY.');
+      ..writeln('Calculated locally with GajiMate.');
     return b.toString().trim();
   }
 

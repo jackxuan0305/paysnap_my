@@ -361,7 +361,7 @@ class _CompareTabState extends State<CompareTab> {
       );
       await Share.shareXFiles(
         [XFile(file.path)],
-        subject: 'PaySnap MY Summary',
+        subject: 'GajiMate Summary',
         sharePositionOrigin: _shareOrigin(),
       );
       if (mounted) {
@@ -461,13 +461,13 @@ class _CompareTabState extends State<CompareTab> {
       if (byteData == null) return;
       final dir = await getTemporaryDirectory();
       final file = File(
-        p.join(dir.path, 'PaySnap_Summary_${DateTime.now().millisecondsSinceEpoch}.png'),
+        p.join(dir.path, 'GajiMate_Summary_${DateTime.now().millisecondsSinceEpoch}.png'),
       );
       await file.writeAsBytes(byteData.buffer.asUint8List());
       if (!mounted) return;
       await Share.shareXFiles(
         [XFile(file.path)],
-        text: 'PaySnap MY — Offline Salary, DSR & Loan Summary',
+        text: 'GajiMate — Offline Salary, DSR & Loan Summary',
         sharePositionOrigin: _shareOrigin(),
       );
       if (mounted) {
