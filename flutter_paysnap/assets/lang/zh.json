@@ -931,5 +931,9 @@
   "salary_ria_excess_2027": "2027-01-01 起：55 岁前超额提款门槛由 RM1.1M 上调至 RM1.2M。",
   "salary_y27_parent": "父母照护放宽 (RM8k)",
   "salary_y27_extra_note": "YA 2027 大类内新增：产后护理 ≤RM3k（含于 RM10k 健康类）及子女补习/课程 ≤RM2k（含于 RM7k 教育类）。",
-  "cmp_med_2027_note": "2027 医疗险新规：MediAsas 于 2027 年 1 月上线（可用 EPF Akaun Sejahtera 辅助缴付）；自 2027-07-01 起重定价参考 ISM 3 年均值通胀，60 岁起单年年龄涨幅封顶 10%。"
+  "cmp_med_2027_note": "2027 医疗险新规：MediAsas 于 2027 年 1 月上线（可用 EPF Akaun Sejahtera 辅助缴付）；自 2027-07-01 起重定价参考 ISM 3 年均值通胀，60 岁起单年年龄涨幅封顶 10%。",
+  "loan_upfront_sub": "MOT + 0.5% + SRO 律师费",
+  "salary_ria_mark_basic": "基础 RM390k",
+  "salary_ria_mark_adequate": "充裕 RM650k",
+  "salary_ria_mark_enhanced": "加强 RM1.3M"
 }

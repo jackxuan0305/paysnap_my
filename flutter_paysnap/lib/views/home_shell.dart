@@ -673,6 +673,8 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Subscribe to EasyLocalization locale changes so all .tr() strings rebuild.
+    context.locale;
     final provider = context.watch<AppProvider>();
     final billing = context.watch<BillingService>();
     final adsSuppressed = billing.isPro || provider.isAdFreePassActive();

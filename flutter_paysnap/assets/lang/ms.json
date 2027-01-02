@@ -931,5 +931,9 @@
   "salary_ria_excess_2027": "Mulai 1 Jan 2027: had pengeluaran simpanan lebihan bawah 55 tahun naik dari RM1.1J ke RM1.2J.",
   "salary_y27_parent": "Penjagaan ibu bapa (RM8k)",
   "salary_y27_extra_note": "Juga dalam had TT 2027: penjagaan selepas bersalin ≤RM3k (dalam had Kesihatan RM10k) & tuisyen anak ≤RM2k (dalam had Pendidikan RM7k).",
-  "cmp_med_2027_note": "Kemas kini MHIT 2027: MediAsas dilancarkan Jan 2027 (boleh guna Akaun Sejahtera KWSP). Mulai 1 Jul 2027, semakan harga ikut purata inflasi 3 thn ISM & kenaikan umur 60+ dihadkan 10%."
+  "cmp_med_2027_note": "Kemas kini MHIT 2027: MediAsas dilancarkan Jan 2027 (boleh guna Akaun Sejahtera KWSP). Mulai 1 Jul 2027, semakan harga ikut purata inflasi 3 thn ISM & kenaikan umur 60+ dihadkan 10%.",
+  "loan_upfront_sub": "MOT + 0.5% + Guaman SRO",
+  "salary_ria_mark_basic": "Asas RM390k",
+  "salary_ria_mark_adequate": "Mencukupi RM650k",
+  "salary_ria_mark_enhanced": "Dipertingkat RM1.3M"
 }

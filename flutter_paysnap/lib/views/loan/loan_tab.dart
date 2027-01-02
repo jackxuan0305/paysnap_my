@@ -433,6 +433,8 @@ class _LoanTabState extends State<LoanTab> {
 
   @override
   Widget build(BuildContext context) {
+    // Subscribe to EasyLocalization locale changes so all .tr() strings rebuild.
+    context.locale;
     final provider = context.read<AppProvider>();
     context.select<AppProvider, (LoanType, LoanInput, LoanResult, LoanInput, LoanResult, int, SalaryResult)>(
       (p) => (
@@ -905,7 +907,7 @@ class _LoanTabState extends State<LoanTab> {
                 ? 'loan_first_time_buyer'.tr()
                 : (result.homeUpfrontCost!.firstTimePartialExemptApplied
                     ? 'loan_partial_exempt_badge'.tr()
-                    : 'MOT + 0.5% + SRO Legal'),
+                    : 'loan_upfront_sub'.tr()),
             badgeText: formatRm(result.homeUpfrontCost!.totalCashNeeded,
                 decimals: 0),
             badgeColor: p.textDark,

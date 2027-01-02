@@ -931,5 +931,9 @@
   "salary_ria_excess_2027": "Eff. 1 Jan 2027: under-55 excess savings withdrawal threshold raised from RM1.1M to RM1.2M.",
   "salary_y27_parent": "Parents/care eased (RM8k)",
   "salary_y27_extra_note": "Also in YA 2027 caps: Postnatal care ≤RM3k (within RM10k Health & Well-being) & children's tuition ≤RM2k (within RM7k Education).",
-  "cmp_med_2027_note": "2027 MHIT update: MediAsas launched Jan 2027 (EPF Akaun Sejahtera eligible). From 1 Jul 2027, repricing tracks ISM 3-yr avg inflation & age 60+ annual jumps are capped at 10%."
+  "cmp_med_2027_note": "2027 MHIT update: MediAsas launched Jan 2027 (EPF Akaun Sejahtera eligible). From 1 Jul 2027, repricing tracks ISM 3-yr avg inflation & age 60+ annual jumps are capped at 10%.",
+  "loan_upfront_sub": "MOT + 0.5% + SRO Legal",
+  "salary_ria_mark_basic": "Basic RM390k",
+  "salary_ria_mark_adequate": "Adequate RM650k",
+  "salary_ria_mark_enhanced": "Enhanced RM1.3M"
 }

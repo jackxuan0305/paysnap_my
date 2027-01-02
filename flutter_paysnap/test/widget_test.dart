@@ -161,6 +161,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bahasa Melayu'));
     await tester.pumpAndSettle();
+    expect(find.text('100% Luar Talian'), findsOneWidget);
+    expect(find.text('Anggaran Gaji Bersih'), findsOneWidget);
     _assertNoFlutterError(tester, 'MS Salary tab');
 
     // Check all tabs in MS
@@ -175,14 +177,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('中文'));
     await tester.pumpAndSettle();
+    expect(find.text('纯离线秒算'), findsOneWidget);
+    expect(find.text('方案对比与导出'), findsOneWidget);
     _assertNoFlutterError(tester, 'ZH Compare tab');
 
     // Check all tabs in ZH
-    for (final tabIdx in [0, 1, 2]) {
-      await tester.tap(find.byType(NavigationDestination).at(tabIdx));
-      await tester.pumpAndSettle();
-      _assertNoFlutterError(tester, 'ZH tab $tabIdx');
-    }
+    await tester.tap(find.byType(NavigationDestination).at(0));
+    await tester.pumpAndSettle();
+    expect(find.text('每月实领净薪资'), findsOneWidget);
+    expect(find.text('每月扣除拆解'), findsOneWidget);
+    _assertNoFlutterError(tester, 'ZH tab 0');
+
+    await tester.tap(find.byType(NavigationDestination).at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('银行 DSR 贷款资格评估'), findsOneWidget);
+    _assertNoFlutterError(tester, 'ZH tab 1');
+
+    await tester.tap(find.byType(NavigationDestination).at(2));
+    await tester.pumpAndSettle();
+    expect(find.text('房贷 Home Loan'), findsOneWidget);
+    _assertNoFlutterError(tester, 'ZH tab 2');
   });
 
   testWidgets(

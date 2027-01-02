@@ -280,6 +280,8 @@ class _SalaryTabState extends State<SalaryTab> {
 
   @override
   Widget build(BuildContext context) {
+    // Subscribe to EasyLocalization locale changes so all .tr() strings rebuild.
+    context.locale;
     final provider = context.read<AppProvider>();
     context.select<AppProvider, (SalaryCalcMode, double, SalaryInput, SalaryResult, int)>(
       (p) => (p.salaryMode, p.targetNetSalary, p.salaryInput, p.salaryResult, p.salarySyncRevision),
@@ -2426,7 +2428,7 @@ class _SalaryTabState extends State<SalaryTab> {
                     runSpacing: 2,
                     children: [
                       Text(
-                        'Basic RM390k',
+                        'salary_ria_mark_basic'.tr(),
                         style: TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
@@ -2436,7 +2438,7 @@ class _SalaryTabState extends State<SalaryTab> {
                         ),
                       ),
                       Text(
-                        'Adequate RM650k',
+                        'salary_ria_mark_adequate'.tr(),
                         style: TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
@@ -2446,7 +2448,7 @@ class _SalaryTabState extends State<SalaryTab> {
                         ),
                       ),
                       Text(
-                        'Enhanced RM1.3M',
+                        'salary_ria_mark_enhanced'.tr(),
                         style: TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,

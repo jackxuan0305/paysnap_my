@@ -606,6 +606,8 @@ class _CompareTabState extends State<CompareTab> {
 
   @override
   Widget build(BuildContext context) {
+    // Subscribe to EasyLocalization locale changes so all .tr() strings rebuild.
+    context.locale;
     final p = AppPalette.of(context);
     final provider = context.read<AppProvider>();
     final billing = context.read<BillingService>();
@@ -2265,6 +2267,8 @@ class _QuickSaveChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Subscribe to EasyLocalization locale changes so all .tr() strings rebuild.
+    context.locale;
     final p = AppPalette.of(context);
     return ActionChip(
       avatar: Icon(icon, size: 15, color: AppColors.primary),
@@ -2535,6 +2539,8 @@ class _EmptyCompareIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Subscribe to EasyLocalization locale changes so all .tr() strings rebuild.
+    context.locale;
     final p = AppPalette.of(context);
     Widget miniCard({required Color topBar, required Color border}) {
       return Container(

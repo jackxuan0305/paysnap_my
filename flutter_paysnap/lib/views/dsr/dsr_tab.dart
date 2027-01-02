@@ -172,6 +172,8 @@ class _DsrTabState extends State<DsrTab> {
 
   @override
   Widget build(BuildContext context) {
+    // Subscribe to EasyLocalization locale changes so all .tr() strings rebuild.
+    context.locale;
     final provider = context.read<AppProvider>();
     context.select<AppProvider, (DsrInput, DsrResult, int, bool, SalaryResult)>(
       (p) => (p.dsrInput, p.dsrResult, p.dsrSyncRevision, p.dsrSyncedFromSalary, p.salaryResult),
