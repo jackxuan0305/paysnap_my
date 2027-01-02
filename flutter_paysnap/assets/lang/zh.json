@@ -934,5 +934,6 @@
   "unit_months_short": "{val} 个月",
   "unit_years_short": "{val} 年",
   "unit_per_hour": "{amt}/时",
-  "unit_per_month": "{amt}/月"
+  "unit_per_month": "{amt}/月",
+  "unit_per_year": "{amt}/年"
 }

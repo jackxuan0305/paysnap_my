@@ -1165,7 +1165,7 @@ class _SalaryTabState extends State<SalaryTab> {
                       const SizedBox(height: 4),
                       Text(
                         zak.meetsNisab
-                            ? '${'salary_zak_est'.tr()}: ${formatRm(zak.annualZakat, decimals: 0)}/yr • ${formatRm(zak.monthlyPzb)}/mo'
+                            ? '${'salary_zak_est'.tr()}: ${'unit_per_year'.tr(namedArgs: {'amt': formatRm(zak.annualZakat, decimals: 0)})} • ${'unit_per_month'.tr(namedArgs: {'amt': formatRm(zak.monthlyPzb)})}'
                             : 'salary_zak_below'.tr(),
                         style: TextStyle(
                           fontSize: 10.5,
@@ -2559,7 +2559,9 @@ class _SalaryTabState extends State<SalaryTab> {
                 const SizedBox(height: 6),
                 KeyValueRow(
                   label: 'salary_runway_safe4'.tr(),
-                  value: '${formatRm(rw.safeMonthly4Pct, decimals: 0)}/mo',
+                  value: 'unit_per_month'.tr(namedArgs: {
+                    'amt': formatRm(rw.safeMonthly4Pct, decimals: 0),
+                  }),
                 ),
                 KeyValueRow(
                   label: 'salary_runway_lasts'.tr(),
@@ -2651,7 +2653,9 @@ class _SalaryTabState extends State<SalaryTab> {
                 ),
                 KeyValueRow(
                   label: 'salary_cp500_reserve'.tr(),
-                  value: '${formatRm(cp.monthlyReserve)}/mo',
+                  value: 'unit_per_month'.tr(namedArgs: {
+                    'amt': formatRm(cp.monthlyReserve),
+                  }),
                   valueColor: AppColors.primary,
                 ),
                 const SizedBox(height: 4),

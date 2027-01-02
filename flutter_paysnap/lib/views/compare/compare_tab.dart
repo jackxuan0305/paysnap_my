@@ -1171,7 +1171,9 @@ class _CompareTabState extends State<CompareTab> {
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                '${formatRm(a.adjustedAnnualTotal, decimals: 0)}/yr',
+                                'unit_per_year'.tr(namedArgs: {
+                                  'amt': formatRm(a.adjustedAnnualTotal, decimals: 0),
+                                }),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w900,
@@ -1226,7 +1228,9 @@ class _CompareTabState extends State<CompareTab> {
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                '${formatRm(b.adjustedAnnualTotal, decimals: 0)}/yr',
+                                'unit_per_year'.tr(namedArgs: {
+                                  'amt': formatRm(b.adjustedAnnualTotal, decimals: 0),
+                                }),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w900,
@@ -1649,7 +1653,9 @@ class _CompareTabState extends State<CompareTab> {
             iconBg: p.warningLight,
             title: 'cmp_med_title'.tr(),
             subtitle: 'cmp_med_sub'.tr(),
-            badgeText: '${formatRm(med.endMonthly, decimals: 0)}/mo',
+            badgeText: 'unit_per_month'.tr(namedArgs: {
+              'amt': formatRm(med.endMonthly, decimals: 0),
+            }),
             badgeColor: AppColors.danger,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1996,13 +2002,15 @@ class _CompareTabState extends State<CompareTab> {
                       KeyValueRow(
                         label: 'cmp_reit_old'.tr(),
                         value:
-                            '${formatRm(reit.oldNet10Pct, decimals: 0)}/yr (${reit.oldYieldPct.toStringAsFixed(2)}%)',
+                            '${'unit_per_year'.tr(namedArgs: {'amt': formatRm(reit.oldNet10Pct, decimals: 0)})} (${reit.oldYieldPct.toStringAsFixed(2)}%)',
                       ),
                       KeyValueRow(
                         label: 'cmp_reit_new'.tr(namedArgs: {
                           'y': reit.newYieldPct.toStringAsFixed(2),
                         }),
-                        value: '${formatRm(reit.newNetMarginal, decimals: 0)}/yr',
+                        value: 'unit_per_year'.tr(namedArgs: {
+                          'amt': formatRm(reit.newNetMarginal, decimals: 0),
+                        }),
                         valueColor: reit.annualDiff >= 0
                             ? AppColors.primary
                             : AppColors.warning,

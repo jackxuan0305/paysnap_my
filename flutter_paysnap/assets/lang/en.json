@@ -934,5 +934,6 @@
   "unit_months_short": "{val} mos",
   "unit_years_short": "{val} yrs",
   "unit_per_hour": "{amt}/hr",
-  "unit_per_month": "{amt}/mo"
+  "unit_per_month": "{amt}/mo",
+  "unit_per_year": "{amt}/yr"
 }

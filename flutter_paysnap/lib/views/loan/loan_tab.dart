@@ -1579,8 +1579,9 @@ class _LoanTabState extends State<LoanTab> {
                   const SizedBox(height: 8),
                   KeyValueRow(
                     label: 'loan_extra_years_saved'.tr(),
-                    value:
-                        '${result.extraPaymentSavings!.yearsSaved.toStringAsFixed(1)} yrs',
+                    value: 'unit_years_short'.tr(namedArgs: {
+                      'val': result.extraPaymentSavings!.yearsSaved.toStringAsFixed(1),
+                    }),
                     valueColor: AppColors.primary,
                     bold: true,
                   ),
@@ -1832,12 +1833,16 @@ class _LoanTabState extends State<LoanTab> {
                         if (_refiCashOut > 0) ...[
                           KeyValueRow(
                             label: 'loan_refi_cashout_mo'.tr(),
-                            value: '${formatRm(refiE.cashOutMonthly10Yr)}/mo',
+                            value: 'unit_per_month'.tr(namedArgs: {
+                              'amt': formatRm(refiE.cashOutMonthly10Yr),
+                            }),
                             valueColor: AppColors.warning,
                           ),
                           KeyValueRow(
                             label: 'loan_refi_combined'.tr(),
-                            value: '${formatRm(refiE.combinedNewMonthly)}/mo',
+                            value: 'unit_per_month'.tr(namedArgs: {
+                              'amt': formatRm(refiE.combinedNewMonthly),
+                            }),
                             bold: true,
                           ),
                         ],
@@ -2166,14 +2171,18 @@ class _LoanTabState extends State<LoanTab> {
                   ),
                   KeyValueRow(
                     label: 'loan_yield_cf'.tr(),
-                    value:
-                        '${positiveCf ? '+' : ''}${formatRm(yld.monthlyNetCashFlow)}/mo',
+                    value: 'unit_per_month'.tr(namedArgs: {
+                      'amt':
+                          '${positiveCf ? '+' : ''}${formatRm(yld.monthlyNetCashFlow)}',
+                    }),
                     valueColor: positiveCf ? AppColors.primary : AppColors.danger,
                     bold: true,
                   ),
                   KeyValueRow(
                     label: 'loan_yield_be'.tr(),
-                    value: '${formatRm(yld.breakEvenMonthlyRent, decimals: 0)}/mo',
+                    value: 'unit_per_month'.tr(namedArgs: {
+                      'amt': formatRm(yld.breakEvenMonthlyRent, decimals: 0),
+                    }),
                   ),
                   const SizedBox(height: 10),
                   Container(
@@ -2256,7 +2265,9 @@ class _LoanTabState extends State<LoanTab> {
                 children: [
                   KeyValueRow(
                     label: 'loan_lppsa_fixed'.tr(),
-                    value: '${formatRm(lppsa.monthlyPayment)}/mo',
+                    value: 'unit_per_month'.tr(namedArgs: {
+                      'amt': formatRm(lppsa.monthlyPayment),
+                    }),
                     valueColor: AppColors.primary,
                     bold: true,
                   ),
@@ -2264,13 +2275,17 @@ class _LoanTabState extends State<LoanTab> {
                     label: 'loan_lppsa_bank'.tr(namedArgs: {
                       'rate': input.annualRatePct.toStringAsFixed(2),
                     }),
-                    value: '${formatRm(result.monthlyPayment)}/mo',
+                    value: 'unit_per_month'.tr(namedArgs: {
+                      'amt': formatRm(result.monthlyPayment),
+                    }),
                   ),
                   KeyValueRow(
                     label: 'loan_lppsa_bank_opr'.tr(namedArgs: {
                       'rate': (input.annualRatePct + 0.5).toStringAsFixed(2),
                     }),
-                    value: '${formatRm(bankOpr.monthlyPayment)}/mo',
+                    value: 'unit_per_month'.tr(namedArgs: {
+                      'amt': formatRm(bankOpr.monthlyPayment),
+                    }),
                     valueColor: AppColors.warning,
                   ),
                   const SizedBox(height: 6),
@@ -2464,7 +2479,9 @@ class _LoanTabState extends State<LoanTab> {
                   const SizedBox(height: 8),
                   KeyValueRow(
                     label: 'loan_rvb_true_mo'.tr(),
-                    value: '${formatRm(rvb.ownerTrueMonthlyYear1)}/mo',
+                    value: 'unit_per_month'.tr(namedArgs: {
+                      'amt': formatRm(rvb.ownerTrueMonthlyYear1),
+                    }),
                     bold: true,
                   ),
                   KeyValueRow(
@@ -2652,19 +2669,24 @@ class _LoanTabState extends State<LoanTab> {
                     for (final st in prog.stages)
                       KeyValueRow(
                         label: st.labelKey.tr(),
-                        value: '${formatRm(st.monthlyInterest, decimals: 0)}/mo',
+                        value: 'unit_per_month'.tr(namedArgs: {
+                          'amt': formatRm(st.monthlyInterest, decimals: 0),
+                        }),
                       ),
                     Divider(height: 14, color: p.border),
                     KeyValueRow(
                       label: 'loan_prog_peak'.tr(),
-                      value: '${formatRm(prog.peakMonthlyInterest, decimals: 0)}/mo',
+                      value: 'unit_per_month'.tr(namedArgs: {
+                        'amt': formatRm(prog.peakMonthlyInterest, decimals: 0),
+                      }),
                       valueColor: AppColors.warning,
                       bold: true,
                     ),
                     KeyValueRow(
                       label: 'loan_prog_peak_rent'.tr(),
-                      value:
-                          '${formatRm(prog.peakCombinedWithRent, decimals: 0)}/mo',
+                      value: 'unit_per_month'.tr(namedArgs: {
+                        'amt': formatRm(prog.peakCombinedWithRent, decimals: 0),
+                      }),
                       valueColor: AppColors.danger,
                       bold: true,
                     ),
@@ -2901,7 +2923,9 @@ class _LoanTabState extends State<LoanTab> {
                 const SizedBox(height: 6),
                 KeyValueRow(
                   label: 'loan_car_true_cost'.tr(),
-                  value: '${formatRm(carCheck.trueMonthlyCost)}/mo',
+                  value: 'unit_per_month'.tr(namedArgs: {
+                    'amt': formatRm(carCheck.trueMonthlyCost),
+                  }),
                   valueColor: p.textDark,
                   bold: true,
                 ),
@@ -2951,8 +2975,9 @@ class _LoanTabState extends State<LoanTab> {
                         ),
                         child: KeyValueRow(
                           label: 'loan_tco_mo'.tr(),
-                          value:
-                              '${formatRm(tco.trueMonthlyTco, decimals: 0)}/mo',
+                          value: 'unit_per_month'.tr(namedArgs: {
+                            'amt': formatRm(tco.trueMonthlyTco, decimals: 0),
+                          }),
                           valueColor: AppColors.warning,
                           bold: true,
                         ),
@@ -3278,7 +3303,9 @@ class _LoanTabState extends State<LoanTab> {
                           const SizedBox(height: 4),
                           KeyValueRow(
                             label: 'loan_ice_tax'.tr(),
-                            value: '${formatRm(ice.annualRoadTax, decimals: 0)}/yr',
+                            value: 'unit_per_year'.tr(namedArgs: {
+                              'amt': formatRm(ice.annualRoadTax, decimals: 0),
+                            }),
                             valueColor: AppColors.primary,
                             bold: true,
                           ),
@@ -3300,7 +3327,9 @@ class _LoanTabState extends State<LoanTab> {
                     const SizedBox(height: 6),
                     KeyValueRow(
                       label: 'loan_ev_tax'.tr(namedArgs: {'g': ev.groupCode}),
-                      value: '${formatRm(ev.annualRoadTax, decimals: 0)}/yr',
+                      value: 'unit_per_year'.tr(namedArgs: {
+                        'amt': formatRm(ev.annualRoadTax, decimals: 0),
+                      }),
                       valueColor: AppColors.primary,
                       bold: true,
                     ),

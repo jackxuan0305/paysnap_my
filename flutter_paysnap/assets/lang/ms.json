@@ -934,5 +934,6 @@
   "unit_months_short": "{val} bln",
   "unit_years_short": "{val} thn",
   "unit_per_hour": "{amt}/jam",
-  "unit_per_month": "{amt}/bln"
+  "unit_per_month": "{amt}/bln",
+  "unit_per_year": "{amt}/thn"
 }

@@ -1603,7 +1603,9 @@ class _DsrTabState extends State<DsrTab> {
               ),
               'years': '${input.refHomeYears}',
             }),
-            badgeText: '+${formatRm(worstOpr.extraMonthlyPayment, decimals: 0)}/mo',
+            badgeText: 'unit_per_month'.tr(namedArgs: {
+              'amt': '+${formatRm(worstOpr.extraMonthlyPayment, decimals: 0)}',
+            }),
             badgeColor: worstOpr.stressedDsrPct > input.maxDsrThresholdPct
                 ? Colors.white
                 : AppColors.warning,
