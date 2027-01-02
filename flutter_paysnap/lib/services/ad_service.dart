@@ -180,7 +180,7 @@ class AdService {
           }
         },
         onAdFailedToLoad: (Ad ad, LoadAdError error) {
-          debugPrint('[PaySnap][AdMob] banner failed: ${error.message}');
+          debugPrint('[GajiMate][AdMob] banner failed: ${error.message}');
           disposeOnce(ad);
           if (settled) return;
           settled = true;
@@ -244,7 +244,7 @@ class AdService {
           },
           onAdFailedToLoad: (LoadAdError error) {
             debugPrint(
-              '[PaySnap][AdMob] preload failed (${error.code}): ${error.message}',
+              '[GajiMate][AdMob] preload failed (${error.code}): ${error.message}',
             );
             _isLoadingRewarded = false;
             _preloadedRewarded = null;
@@ -252,7 +252,7 @@ class AdService {
         ),
       );
     } catch (e) {
-      debugPrint('[PaySnap][AdMob] preload error: $e');
+      debugPrint('[GajiMate][AdMob] preload error: $e');
       _isLoadingRewarded = false;
       _preloadedRewarded = null;
     }
@@ -294,14 +294,14 @@ class AdService {
             },
             onAdFailedToLoad: (LoadAdError error) {
               debugPrint(
-                '[PaySnap][AdMob] load failed (${error.code}): ${error.message}',
+                '[GajiMate][AdMob] load failed (${error.code}): ${error.message}',
               );
               if (!loadCompleter.isCompleted) loadCompleter.complete(null);
             },
           ),
         );
       } catch (e) {
-        debugPrint('[PaySnap][AdMob] load error: $e');
+        debugPrint('[GajiMate][AdMob] load error: $e');
         if (!loadCompleter.isCompleted) loadCompleter.complete(null);
         return false;
       }
@@ -343,7 +343,7 @@ class AdService {
       },
       onAdFailedToShowFullScreenContent: (Ad failed, AdError error) {
         debugPrint(
-          '[PaySnap][AdMob] show failed (${error.code}): ${error.message}',
+          '[GajiMate][AdMob] show failed (${error.code}): ${error.message}',
         );
         disposeOnce(failed);
         if (!completer.isCompleted) completer.complete(false);
@@ -398,7 +398,7 @@ class AdService {
           },
           onAdFailedToLoad: (LoadAdError error) {
             debugPrint(
-              '[PaySnap][AdMob] interstitial preload failed (${error.code}): ${error.message}',
+              '[GajiMate][AdMob] interstitial preload failed (${error.code}): ${error.message}',
             );
             _isLoadingInterstitial = false;
             _preloadedInterstitial = null;
@@ -406,7 +406,7 @@ class AdService {
         ),
       );
     } catch (e) {
-      debugPrint('[PaySnap][AdMob] interstitial preload error: $e');
+      debugPrint('[GajiMate][AdMob] interstitial preload error: $e');
       _isLoadingInterstitial = false;
       _preloadedInterstitial = null;
     }
@@ -456,7 +456,7 @@ class AdService {
       },
       onAdFailedToShowFullScreenContent: (Ad failed, AdError error) {
         debugPrint(
-          '[PaySnap][AdMob] interstitial show failed (${error.code}): ${error.message}',
+          '[GajiMate][AdMob] interstitial show failed (${error.code}): ${error.message}',
         );
         disposeOnce(failed);
         if (!completer.isCompleted) completer.complete(false);

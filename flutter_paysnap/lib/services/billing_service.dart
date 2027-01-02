@@ -64,7 +64,7 @@ class BillingService extends ChangeNotifier {
       await syncEntitlements();
       await refreshStorePrices();
     } catch (e) {
-      debugPrint('[PaySnap][Billing] init failed: $e');
+      debugPrint('[GajiMate][Billing] init failed: $e');
       _revenueCatReady = false;
       _safeNotify();
     }
@@ -99,7 +99,7 @@ class BillingService extends ChangeNotifier {
       }
       return priceStr.isNotEmpty;
     } catch (e) {
-      debugPrint('[PaySnap][Billing] price refresh failed: $e');
+      debugPrint('[GajiMate][Billing] price refresh failed: $e');
       return false;
     }
   }
@@ -163,7 +163,7 @@ class BillingService extends ChangeNotifier {
         if (code == PurchasesErrorCode.productAlreadyPurchasedError) {
           return restorePurchases();
         }
-        debugPrint('[PaySnap][Billing] purchase failed ($code): ${e.message}');
+        debugPrint('[GajiMate][Billing] purchase failed ($code): ${e.message}');
         throw _mapPurchaseError(code);
       }
     }
@@ -189,7 +189,7 @@ class BillingService extends ChangeNotifier {
         if (code == PurchasesErrorCode.purchaseCancelledError) {
           return false;
         }
-        debugPrint('[PaySnap][Billing] restore failed ($code): ${e.message}');
+        debugPrint('[GajiMate][Billing] restore failed ($code): ${e.message}');
         throw _mapPurchaseError(code);
       }
     }

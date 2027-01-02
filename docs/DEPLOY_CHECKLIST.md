@@ -25,8 +25,8 @@
 - 如接 AdMob，记得在站点根目录补上 `app-ads.txt`。
 
 ## 4. 商店素材（`docs/store_assets/`）
-- **App Icon**：已生成 `paysnap_icon_512.png`（Play Store）与 `paysnap_icon_1024.png`（App Store），并已同步覆盖 Android 全套 `mipmap-*` 和 iOS `AppIcon.appiconset`。
-- **Feature Graphic (1024×500)**：将 Stitch 宣传图里两部手机内的画面替换为**真机实截界面**（避免 AI 小字乱码），并将左侧图标统一为 `paysnap_icon_512.png`。
+- **App Icon**：已生成 `gajimate_icon_512.png`（Play Store）与 `gajimate_icon_1024.png`（App Store），并已同步覆盖 Android 全套 `mipmap-*` 和 iOS `AppIcon.appiconset`。
+- **Feature Graphic (1024×500)**：将 Stitch 宣传图里两部手机内的画面替换为**真机实截界面**（避免 AI 小字乱码），并将左侧图标统一为 `gajimate_icon_512.png`。
 - **Play Console 文案**：直接使用 [LAUNCH_COPY_MY.md](file:///C:/work/vue/paysnap_my/docs/LAUNCH_COPY_MY.md)。
 
 ## 5. Play Console Data Safety

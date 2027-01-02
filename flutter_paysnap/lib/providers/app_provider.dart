@@ -177,7 +177,7 @@ class AppProvider extends ChangeNotifier {
     final snapshot = _buildDraftSnapshot();
     _draftSaveTimer = Timer(const Duration(milliseconds: 300), () {
       _draftStorage.save(snapshot).catchError((Object e) {
-        debugPrint('[PaySnap][Draft] save failed: $e');
+        debugPrint('[GajiMate][Draft] save failed: $e');
       });
     });
   }
@@ -245,7 +245,7 @@ class AppProvider extends ChangeNotifier {
       _loanSyncRevision += 1;
       _safeNotify();
     } catch (e) {
-      debugPrint('[PaySnap][Draft] load parse failed: $e');
+      debugPrint('[GajiMate][Draft] load parse failed: $e');
     }
   }
 
@@ -573,7 +573,7 @@ class AppProvider extends ChangeNotifier {
       try {
         await _storage.saveAll(snapshot);
       } catch (e) {
-        debugPrint('[PaySnap][Storage] saveAll failed: $e');
+        debugPrint('[GajiMate][Storage] saveAll failed: $e');
       }
     });
     return _saveQueue;

@@ -29,14 +29,14 @@ Future<void> main() async {
             create: (_) => AppProvider(),
           ),
         ],
-        child: const PaySnapApp(),
+        child: const GajiMateApp(),
       ),
     ),
   );
 }
 
-class PaySnapApp extends StatelessWidget {
-  const PaySnapApp({super.key});
+class GajiMateApp extends StatelessWidget {
+  const GajiMateApp({super.key});
 
   @override
   Widget build(BuildContext context) {

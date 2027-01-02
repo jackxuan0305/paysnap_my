@@ -1,3 +1,3 @@
-# paysnap_my
+# GajiMate
 
 A new Flutter project.
